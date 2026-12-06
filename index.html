@@ -6,8 +6,8 @@
   <meta name="description" content="CSE 326 Campus Internship Management System">
   <title>CIMS · Campus Internship Management</title>
   <link rel="icon" href="avatar.svg">
+  <link rel="stylesheet" href="tailwind.css">
   <link rel="stylesheet" href="styles.css">
-  <script src="vendor/tailwind.js"></script>
   <script src="vendor/react.js"></script>
   <script src="vendor/react-dom.js"></script>
   <script src="vendor/chart.js"></script>
@@ -2608,7 +2608,7 @@ function CampusGuide({
       if (question.trim()) answer(question.trim());
     }}><input className="ui-chat-input" aria-label="Ask Campus guide" placeholder="Ask about your next step…" maxLength="500" value={question} onChange={e => setQuestion(e.target.value)} /><Button disabled={!question.trim()}>Send</Button></form></Modal>;
 }
-const REAL_EMPLOYERS = [['Amazon', 'amazon.ico', 'https://www.amazon.jobs/'], ['Microsoft', 'microsoft.ico', 'https://careers.microsoft.com/'], ['TCS', 'tcs.ico', 'https://www.tcs.com/careers/india'], ['Infosys', 'infosys.webp', 'https://www.infosys.com/careers/'], ['Capgemini', 'capgemini.svg', 'https://www.capgemini.com/careers/'], ['Cognizant', 'cognizant.png', 'https://careers.cognizant.com/']];
+const REAL_EMPLOYERS = [['Amazon', 'https://www.amazon.jobs/'], ['Microsoft', 'https://careers.microsoft.com/'], ['TCS', 'https://www.tcs.com/careers/india'], ['Infosys', 'https://www.infosys.com/careers/'], ['Capgemini', 'https://www.capgemini.com/careers/'], ['Cognizant', 'https://careers.cognizant.com/']];
 const REAL_ROLES = [{
   id: 'amazon-sde',
   company: 'Amazon',
@@ -2654,9 +2654,7 @@ const REAL_ROLES = [{
 function EmployerLogo({
   name
 }) {
-  const entry = REAL_EMPLOYERS.find(e => e[0] === name),
-    [failed, setFailed] = useState(false);
-  return <span className="employer-logo">{entry?.[1] && !failed ? <img src={'assets/' + entry[1]} alt={name + ' logo'} onError={() => setFailed(true)} /> : <strong>{name}</strong>}</span>;
+  return <span className="employer-logo"><strong>{name}</strong></span>;
 }
 function RealOpportunities({
   user,
@@ -2666,7 +2664,7 @@ function RealOpportunities({
   return <section className="ui-section"><Heading title="Real employers & published requirements">Read the official criteria before applying. Verified 6 December 2026; availability can change.</Heading><LPURecruiterNote /><div className="ui-tabs">{['CSE / IT', 'All', 'Internships', 'Graduate jobs'].map(x => <button key={x} aria-pressed={filter === x} onClick={() => setFilter(x)}>{x}</button>)}</div><div className="ui-grid two">{REAL_ROLES.filter(r => filter === 'All' || (filter === 'CSE / IT' ? r.id !== 'infosys-summer' : filter === 'Internships' ? r.kind.includes('internship') : !r.kind.includes('internship'))).map(r => <article className="ui-card" key={r.id}><div className="ui-job-top"><EmployerLogo name={r.company} /><div><span className="ui-eyebrow">{r.company} · {r.kind}</span><h2>{r.title}</h2></div></div><span className="ui-tag">{r.status}</span><p>{r.description}</p><h3>Published requirements</h3><ul className="ui-list">{r.requirements.map(x => <li key={x}>{x}</li>)}</ul>{r.preferred && <p>{r.preferred}</p>}<p className="ui-notice">{r.route}</p><div className="ui-actions"><Button onClick={() => onPractice(r)}>{r.status === 'Registration closed' ? 'View closed-drive requirements' : 'View requirements & apply'}</Button>{user?.role === 'student' && <Button secondary onClick={() => onPractice(r)}>Check my CV readiness</Button>}</div></article>)}</div><p className="ui-muted">These are sourced employer references. No partnership, interview, or selection is implied. Official applications and their status remain on the employer’s website.</p></section>;
 }
 function EmployerDirectory() {
-  return <><Heading title="Employer directory">Explore official career pages and published requirements.</Heading><div className="ui-grid three">{REAL_EMPLOYERS.map(([name,, url]) => <a className="ui-card employer-card" key={name} href={url} target="_blank" rel="noopener noreferrer"><EmployerLogo name={name} /><h3>{name}</h3><p>Official careers & opportunities ↗</p></a>)}</div></>;
+  return <><Heading title="Employer directory">Explore official career pages and published requirements.</Heading><div className="ui-grid three">{REAL_EMPLOYERS.map(([name, url]) => <a className="ui-card employer-card" key={name} href={url} target="_blank" rel="noopener noreferrer"><EmployerLogo name={name} /><h3>{name}</h3><p>Official careers & opportunities ↗</p></a>)}</div></>;
 }
 function ResumePaper({
   resume,
