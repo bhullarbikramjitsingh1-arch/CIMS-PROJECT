@@ -4,9 +4,18 @@
   "private": true,
   "description": "Complete CSE 326 Campus Internship Management project",
   "scripts": {
+    "prestart": "npm run build",
     "start": "node preview.cjs",
-    "build": "node scripts/build.cjs && node scripts/package.cjs",
+    "build": "node scripts/package.cjs",
     "test": "node --test test-core.cjs"
+  },
+  "dependencies": {
+    "@babel/standalone": "7.29.1",
+    "chart.js": "4.5.1",
+    "postcss": "8.5.28",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "3.4.19"
   },
   "engines": {
     "node": ">=20"

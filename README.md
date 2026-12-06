@@ -18,7 +18,7 @@ CIMS is a CSE 326 group project for managing the student internship process. Stu
 
 ## Technologies
 
-HTML, CSS, JavaScript and React are used for the interface. Tailwind supports styling, Chart.js displays charts, and Babel compiles JSX. Application records use localStorage, while uploaded documents use IndexedDB.
+HTML, CSS, JavaScript and React are used for the interface. Tailwind supports styling, Chart.js displays charts, and Babel compiles JSX in the browser. Application records use localStorage, while uploaded documents use IndexedDB.
 
 ## Project files
 
@@ -26,25 +26,24 @@ HTML, CSS, JavaScript and React are used for the interface. Tailwind supports st
 | --- | --- |
 | `index.html` | Main page with the complete interface and embedded React JSX |
 | `styles.css` | Layout, typography, colours and responsive styles |
-| `script.js` | Generated theme, readiness and workflow logic |
-| `src/` | Component modules, workflow rules and scoring logic |
-| `assets/` | Company logos and images |
-| `vendor/` | Bundled libraries |
-| `scripts/` | Build and packaging scripts |
+| `script.js` | Readiness scoring and workflow logic |
+| `tailwind.config.cjs` | Theme and Tailwind settings |
+| `scripts/package.cjs` | Static site packaging |
 | `preview.cjs` | Local preview server |
 | `test-core.cjs` | Automated workflow and scoring tests |
 
-The build reads the interface from `index.html` and the logic from `src/`. It also updates `src/original.html` as a synchronized copy of the current page and extracts the interface into `src/compiled-source.jsx`.
+Netlify runs `npm run build` and publishes `dist/`. The build copies the public site files, generates Tailwind CSS, and bundles the browser libraries from the locked npm dependencies. No separate source or vendor directories are needed to build from a fresh checkout.
 
 ## Run locally
 
 Requires Node.js 20 or later.
 
 ```sh
+npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:5173` in a browser.
+`npm start` packages the site and serves the same files Netlify publishes. Open `http://127.0.0.1:5173` in a browser.
 
 To rebuild and run the tests:
 
@@ -78,4 +77,4 @@ CV readiness uses local rules to assess declared skills, resume completeness and
 - [TCS hiring information](https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring)
 - [Infosys internships](https://www.infosys.com/careers/internships.html)
 
-Employer requirements and availability may change. Company logos belong to their respective owners. Third-party libraries retain their license notices.
+Employer requirements and availability may change. Third-party libraries retain their license notices.
