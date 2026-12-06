@@ -1,0 +1,14 @@
+{
+  "name": "cims-cse326-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Complete CSE 326 Campus Internship Management project",
+  "scripts": {
+    "start": "node preview.cjs",
+    "build": "node scripts/build.cjs && node scripts/package.cjs",
+    "test": "node --test test-core.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

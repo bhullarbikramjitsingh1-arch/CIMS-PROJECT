@@ -1,0 +1,2850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CSE 326 Campus Internship Management System">
+  <title>CIMS · Campus Internship Management</title>
+  <link rel="icon" href="avatar.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/tailwind.js"></script>
+  <script src="vendor/react.js"></script>
+  <script src="vendor/react-dom.js"></script>
+  <script src="vendor/chart.js"></script>
+  <script src="script.js"></script>
+  <script src="vendor/babel.js"></script>
+</head>
+<body>
+  <a class="ui-skip" href="#main">Skip to content</a>
+  <div id="root"></div>
+  <noscript>Please enable JavaScript to use CIMS.</noscript>
+
+  <!-- COMPLETE CURRENT INTERFACE SOURCE
+       The component markup below is React JSX embedded in this HTML document.
+       It contains the updated student, faculty, admin, resume, company and CV screens.
+       Business rules and scoring are in script.js; styling is in styles.css.
+       The local Babel library runs this readable source without a build step.
+  -->
+  <script type="text/babel" data-presets="react" id="cims-interface">
+const {
+  useState,
+  useEffect,
+  useMemo,
+  useRef
+} = React;
+
+// --- BUILT-IN RELIABLE SVG ICONS HELPER (Zero CDN dependency failure) ---
+const Icon = ({
+  name,
+  className = "w-5 h-5",
+  ...props
+}) => {
+  const icons = {
+    building: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />,
+    graduation: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />,
+    briefcase: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />,
+    checkCircle: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />,
+    clock: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />,
+    xCircle: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />,
+    bell: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />,
+    search: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />,
+    fileText: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />,
+    award: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />,
+    chart: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />,
+    users: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />,
+    shield: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />,
+    arrowRight: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />,
+    upload: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />,
+    download: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />,
+    plus: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />,
+    filter: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />,
+    mapPin: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z" />,
+    dollar: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />,
+    star: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />,
+    logout: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />,
+    chevronRight: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />,
+    info: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />,
+    eye: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />,
+    refresh: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />,
+    menu: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />,
+    x: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+  };
+  return <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className={className} {...props}>
+          {icons[name] || icons.info}
+        </svg>;
+};
+
+// --- INITIAL REALISTIC SAMPLE DATABASE ---
+const DEFAULT_DATA = {
+  users: [{
+    id: "u-stud-01",
+    email: "alex.rivera@campus.edu",
+    fullName: "Alex Rivera",
+    role: "student",
+    department: "Computer Science",
+    studentId: "CS-2023-8842",
+    major: "B.S. Computer Science",
+    year: "3rd Year (Junior)",
+    gpa: 3.85,
+    phone: "+1 (555) 389-2041",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200",
+    skills: ["React", "TypeScript", "Python", "Docker", "PostgreSQL", "Tailwind CSS"],
+    bio: "Third-year Computer Science scholar passionate about cloud-native systems, scalable microservices, and modern web application development."
+  }, {
+    id: "u-fac-01",
+    email: "r.vance@campus.edu",
+    fullName: "Dr. Robert Vance",
+    role: "faculty",
+    department: "Computer Science & Engineering",
+    facultyId: "FAC-ENG-104",
+    title: "Associate Professor & Internship Coordinator",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200",
+    phone: "+1 (555) 441-9012"
+  }, {
+    id: "u-adm-01",
+    email: "admin@campus.edu",
+    fullName: "Dean Eleanor Wright",
+    role: "admin",
+    department: "University Career & Corporate Placement",
+    title: "Director of Industry Alliances & Academic Accreditation",
+    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200",
+    phone: "+1 (555) 210-7733"
+  }],
+  companies: [{
+    id: "comp-1",
+    name: "Nexus Cloud Systems",
+    industry: "Enterprise Cloud & DevOps",
+    headquarters: "Seattle, WA",
+    website: "https://nexuscloud.io",
+    contactEmail: "campus-hiring@nexuscloud.io",
+    contactPerson: "Marcus Vance, Head of University Recruiting",
+    description: "Global enterprise cloud platform powering resilient multi-region infrastructure, Kubernetes service meshes, and distributed edge storage for Fortune 500 enterprises.",
+    logo: "☁️",
+    activeRolesCount: 2
+  }, {
+    id: "comp-2",
+    name: "Starlight FinTech",
+    industry: "Financial Technology",
+    headquarters: "New York, NY",
+    website: "https://starlightfintech.com",
+    contactEmail: "careers@starlightfintech.com",
+    contactPerson: "Elena Rostova, Campus Talent Lead",
+    description: "Algorithmic clearing house and ultra-low-latency electronic asset management infrastructure with real-time risk modeling.",
+    logo: "⚡",
+    activeRolesCount: 1
+  }, {
+    id: "comp-3",
+    name: "BioHealth Informatics",
+    industry: "HealthTech & Genomics",
+    headquarters: "Boston, MA",
+    website: "https://biohealthinfo.org",
+    contactEmail: "talent@biohealthinfo.org",
+    contactPerson: "Dr. Karen Lin, Research Director",
+    description: "Pioneering clinical AI pipelines for early genomic cancer detection, spatial transcriptomics, and HIPAA-compliant health data visualization.",
+    logo: "🧬",
+    activeRolesCount: 2
+  }, {
+    id: "comp-4",
+    name: "Quantum Dynamics Robotics",
+    industry: "Autonomous Systems & Robotics",
+    headquarters: "Austin, TX",
+    website: "https://quantumdynamics.tech",
+    contactEmail: "interns@quantumdynamics.tech",
+    contactPerson: "Jason Miller, Engineering Manager",
+    description: "Developing next-generation autonomous warehouse fulfillment robots, sensor fusion algorithms, and computer vision guidance.",
+    logo: "🤖",
+    activeRolesCount: 1
+  }],
+  internships: [{
+    id: "int-101",
+    companyId: "comp-1",
+    companyName: "Nexus Cloud Systems",
+    companyLogo: "☁️",
+    title: "Cloud Infrastructure & SRE Intern",
+    department: "Computer Science",
+    location: "Seattle, WA / Hybrid",
+    mode: "Hybrid",
+    duration: "12 Weeks (Summer 2026)",
+    stipend: "$4,800 / month",
+    description: "Work directly alongside senior Site Reliability Engineers to architect automated Kubernetes failover protocols, implement Prometheus telemetry dashboards, and build deployment automation with Terraform.",
+    eligibility: "Minimum 3.2 GPA. Enrolled in Computer Science, Computer Engineering, or related technical discipline. Junior or Senior standing.",
+    skillsRequired: ["Docker", "Kubernetes", "Python / Go", "Linux", "Terraform"],
+    deadline: "2026-11-20",
+    openings: 3,
+    status: "active"
+  }, {
+    id: "int-102",
+    companyId: "comp-2",
+    companyName: "Starlight FinTech",
+    companyLogo: "⚡",
+    title: "Full-Stack Software Engineering Intern",
+    department: "Computer Science",
+    location: "New York, NY / On-site",
+    mode: "On-site",
+    duration: "10 Weeks (Summer 2026)",
+    stipend: "$5,200 / month",
+    description: "Design and implement high-performance trader telemetry interfaces and real-time blotters using React, TypeScript, and high-frequency WebSocket streams connected to Java microservices.",
+    eligibility: "Minimum 3.3 GPA. Strong command of data structures, algorithms, and responsive web technologies.",
+    skillsRequired: ["React", "TypeScript", "Node.js", "WebSockets", "SQL"],
+    deadline: "2026-11-15",
+    openings: 2,
+    status: "active"
+  }, {
+    id: "int-103",
+    companyId: "comp-3",
+    companyName: "BioHealth Informatics",
+    companyLogo: "🧬",
+    title: "Biomedical Data Science & AI Intern",
+    department: "Data & AI",
+    location: "Boston, MA / Remote",
+    mode: "Remote",
+    duration: "12 Weeks (Summer 2026)",
+    stipend: "$4,400 / month",
+    description: "Train transformer-based models on DNA variant sequences and build automated analytical pipelines using PyTorch, pandas, and Nextflow to identify potential therapeutic biomarkers.",
+    eligibility: "Minimum 3.4 GPA. Coursework in Machine Learning, Statistical Analysis, or Bioinformatics.",
+    skillsRequired: ["Python", "PyTorch", "Pandas", "Bioinformatics", "Git"],
+    deadline: "2026-11-30",
+    openings: 4,
+    status: "active"
+  }, {
+    id: "int-104",
+    companyId: "comp-4",
+    companyName: "Quantum Dynamics Robotics",
+    companyLogo: "🤖",
+    title: "Robotics Motion Planning & Embedded Intern",
+    department: "Mechanical & Robotics",
+    location: "Austin, TX / On-site",
+    mode: "On-site",
+    duration: "14 Weeks (Summer 2026)",
+    stipend: "$4,600 / month",
+    description: "Implement ROS2 path optimization routines for automated mobile robots operating in dynamic warehouse environments. Test embedded motor drivers and LIDAR sensor fusion.",
+    eligibility: "Minimum 3.0 GPA. Relevant hands-on experience with C++ and ROS / ROS2.",
+    skillsRequired: ["C++", "ROS2", "Linux", "Kinematics", "Embedded Systems"],
+    deadline: "2026-12-05",
+    openings: 2,
+    status: "active"
+  }],
+  applications: [{
+    id: "APP-2026-081",
+    studentId: "u-stud-01",
+    studentName: "Alex Rivera",
+    studentEmail: "alex.rivera@campus.edu",
+    studentGpa: 3.85,
+    studentMajor: "B.S. Computer Science",
+    internshipId: "int-101",
+    companyName: "Nexus Cloud Systems",
+    companyLogo: "☁️",
+    roleTitle: "Cloud Infrastructure & SRE Intern",
+    appliedAt: "2026-10-18T10:30:00Z",
+    coverNote: "I have hands-on experience architecting Dockerized Kubernetes clusters and microservices in our university ACM cloud laboratory. I look forward to contributing to Nexus Cloud's reliability pipelines.",
+    facultyStatus: "approved",
+    facultyComment: "Student has exemplary academic standing in CS-420 Distributed Computing. Approved for 4-credit Capstone Internship accreditation.",
+    facultyReviewedBy: "Dr. Robert Vance",
+    facultyReviewedAt: "2026-10-19T14:15:00Z",
+    companyOfferStatus: "offered",
+    companyFeedback: "Candidate excelled in both the algorithmic screening and system design technical rounds.",
+    offerDate: "2026-10-21T09:30:00Z",
+    currentStage: 6,
+    // 6: Internship Started
+    startDate: "2026-06-01",
+    endDate: "2026-08-21"
+  }],
+  documents: [{
+    id: "doc-1",
+    studentId: "u-stud-01",
+    applicationId: "APP-2026-081",
+    title: "Alex_Rivera_Technical_Resume_2026.pdf",
+    docType: "resume",
+    status: "verified",
+    uploadedAt: "2026-10-15T09:00:00Z",
+    verifiedBy: "Dr. Robert Vance",
+    verifiedAt: "2026-10-16T11:00:00Z",
+    size: "245 KB"
+  }, {
+    id: "doc-2",
+    studentId: "u-stud-01",
+    applicationId: "APP-2026-081",
+    title: "NexusCloud_Official_Offer_Letter_Signed.pdf",
+    docType: "offer_letter",
+    status: "verified",
+    uploadedAt: "2026-10-21T11:20:00Z",
+    verifiedBy: "Dr. Robert Vance",
+    verifiedAt: "2026-10-21T15:40:00Z",
+    size: "512 KB"
+  }, {
+    id: "doc-3",
+    studentId: "u-stud-01",
+    applicationId: "APP-2026-081",
+    title: "University_Faculty_Endorsement_NOC.pdf",
+    docType: "noc_agreement",
+    status: "verified",
+    uploadedAt: "2026-10-22T08:15:00Z",
+    verifiedBy: "Dr. Robert Vance",
+    verifiedAt: "2026-10-22T10:00:00Z",
+    size: "380 KB"
+  }],
+  milestones: [{
+    id: "ms-1",
+    applicationId: "APP-2026-081",
+    weekNumber: 2,
+    title: "Dev Environment Setup & Observability Pipeline",
+    dueDate: "2026-06-15",
+    status: "verified",
+    submissionNotes: "Configured local Minikube cluster and established Grafana telemetry dashboards for cluster metrics.",
+    facultyFeedback: "Excellent initial setup. Adheres to standard university security guidelines."
+  }, {
+    id: "ms-2",
+    applicationId: "APP-2026-081",
+    weekNumber: 6,
+    title: "Mid-Term Milestone: Multi-Region Kubernetes Failover",
+    dueDate: "2026-07-12",
+    status: "in_progress",
+    submissionNotes: "Completed synthetic traffic benchmarks with k6. Preparing final benchmarking graphs for review.",
+    facultyFeedback: null
+  }, {
+    id: "ms-3",
+    applicationId: "APP-2026-081",
+    weekNumber: 10,
+    title: "Capstone Production Rollout & Documentation",
+    dueDate: "2026-08-10",
+    status: "upcoming",
+    submissionNotes: null,
+    facultyFeedback: null
+  }],
+  evaluations: [],
+  notifications: [{
+    id: "notif-1",
+    userId: "u-stud-01",
+    title: "Faculty Endorsement Approved",
+    message: "Dr. Robert Vance approved your application for Nexus Cloud Systems with 4 academic credits.",
+    type: "success",
+    isRead: false,
+    createdAt: "2026-10-19T14:15:00Z"
+  }, {
+    id: "notif-2",
+    userId: "u-stud-01",
+    title: "Formal Corporate Offer Extended!",
+    message: "Nexus Cloud Systems extended an official offer: $4,800/mo in Seattle, WA.",
+    type: "action_required",
+    isRead: false,
+    createdAt: "2026-10-21T09:30:00Z"
+  }, {
+    id: "notif-3",
+    userId: "u-fac-01",
+    title: "New Internship Applications Queued",
+    message: "1 new undergraduate application is awaiting your departmental review.",
+    type: "info",
+    isRead: false,
+    createdAt: "2026-10-18T10:30:00Z"
+  }]
+};
+
+// --- WORKFLOW 10 STAGES DEFINITION ---
+const WORKFLOW_STAGES = [{
+  step: 1,
+  title: "Opportunity Discovered",
+  desc: "Browsed and shortlisted target role"
+}, {
+  step: 2,
+  title: "Application Submitted",
+  desc: "Student submitted the application"
+}, {
+  step: 3,
+  title: "Faculty Approval",
+  desc: "Coordinator endorsed academic suitability"
+}, {
+  step: 4,
+  title: "Forwarded to Company",
+  desc: "Referral recorded by the administrator"
+}, {
+  step: 5,
+  title: "Offer Extended & Accepted",
+  desc: "Offer recorded and accepted by the student"
+}, {
+  step: 6,
+  title: "Internship Started",
+  desc: "Onboarding and orientation underway"
+}, {
+  step: 7,
+  title: "Milestones Completed",
+  desc: "Weekly progress verified by mentor"
+}, {
+  step: 8,
+  title: "Final Report Submitted",
+  desc: "Capstone internship report delivered"
+}, {
+  step: 9,
+  title: "Faculty Evaluation",
+  desc: "Multi-criteria academic scoring"
+}, {
+  step: 10,
+  title: "Internship Completed",
+  desc: "Sample completion certificate available"
+}];
+
+// --- MAIN APP COMPONENT ---
+function exportApplicationsCSV(data) {
+  const headers = ["Application ID", "Student Name", "Student Email", "Major", "GPA", "Company", "Role", "Applied Date", "Faculty Status", "Faculty Reviewer", "Offer Status", "Current Stage"];
+  const rows = data.applications.map(a => [a.id, `"${a.studentName}"`, a.studentEmail, `"${a.studentMajor}"`, a.studentGpa, `"${a.companyName}"`, `"${a.roleTitle}"`, a.appliedAt ? a.appliedAt.split("T")[0] : "", a.facultyStatus, `"${a.facultyReviewedBy || 'N/A'}"`, a.companyOfferStatus, `"Stage ${a.currentStage} of 10"`]);
+  const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", `CIMS_Internship_Applications_Report_${new Date().toISOString().split("T")[0]}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// =========================================================================
+// PAGE COMPONENTS
+// =========================================================================
+
+// --- 1. HOME PAGE ---
+
+function StudentDashboard({
+  data,
+  currentUser,
+  onApplyBrowse,
+  onViewTracker,
+  onViewDocs,
+  onViewReport,
+  onSelectMilestone
+}) {
+  // Find primary student application
+  const studentApplications = data.applications.filter(a => a.studentId === currentUser.id);
+  const activeApp = studentApplications[0];
+
+  // Student documents
+  const studentDocs = data.documents.filter(d => d.studentId === currentUser.id);
+
+  // Student milestones
+  const studentMilestones = data.milestones.filter(m => activeApp && m.applicationId === activeApp.id);
+  return <div className="space-y-8">
+          
+          {/* WELCOME BANNER */}
+          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <img src="avatar.svg" alt={currentUser.fullName} className="w-16 h-16 rounded-2xl object-cover border-2 border-brand-500 shadow-md" />
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="font-heading text-xl sm:text-2xl font-bold text-slate-900">{currentUser.fullName}</h1>
+                  <span className="bg-brand-50 text-brand-700 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-brand-200">
+                    ID: {currentUser.studentId}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  {currentUser.major} • {currentUser.studyYear ? "Year " + currentUser.studyYear : currentUser.year} • <strong className="text-slate-700">GPA: {CVGuide.gradeLabel(currentUser)}</strong>
+                </p>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {currentUser.skills && currentUser.skills.map((s, idx) => <span key={idx} className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
+                      {s}
+                    </span>)}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 w-full md:w-auto">
+              <button onClick={onApplyBrowse} className="flex-1 md:flex-initial bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                <Icon name="search" className="w-4 h-4" />
+                <span>Browse Opportunities</span>
+              </button>
+
+              <button onClick={onViewTracker} className="flex-1 md:flex-initial bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                <Icon name="clock" className="w-4 h-4" />
+                <span>10-Stage Tracker</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 4 SUMMARY STAT CARDS */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                <Icon name="briefcase" className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-xs text-slate-500 font-medium">Total Applications</div>
+                <div className="font-heading text-2xl font-bold text-slate-900 mt-0.5">{studentApplications.length}</div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <Icon name="checkCircle" className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-xs text-slate-500 font-medium">Faculty Approvals</div>
+                <div className="font-heading text-2xl font-bold text-emerald-600 mt-0.5">
+                  {studentApplications.filter(a => a.facultyStatus === "approved").length}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                <Icon name="award" className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-xs text-slate-500 font-medium">Offers Received</div>
+                <div className="font-heading text-2xl font-bold text-sky-600 mt-0.5">
+                  {studentApplications.filter(a => a.companyOfferStatus === "offered" || a.companyOfferStatus === "accepted").length}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <Icon name="clock" className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-xs text-slate-500 font-medium">Current Status</div>
+                <div className="font-heading text-sm font-bold text-purple-700 mt-0.5 truncate">
+                  {activeApp ? `Stage ${activeApp.currentStage}/10 Active` : "Searching"}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ACTIVE INTERNSHIP WORKFLOW SPOTLIGHT */}
+          {activeApp && <div className="bg-gradient-to-r from-navy-900 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                <div className="flex items-center gap-3.5">
+                  <span className="text-3xl p-2.5 bg-slate-800 rounded-xl">{activeApp.companyLogo}</span>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-brand-400">Current Academic Placement</span>
+                    <h3 className="font-heading text-lg sm:text-xl font-bold text-white">{activeApp.roleTitle}</h3>
+                    <div className="text-xs text-slate-400">{activeApp.companyName} • Tenure: {activeApp.startDate} to {activeApp.endDate}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="bg-emerald-500/20 text-emerald-400 text-xs px-3 py-1 rounded-full font-bold border border-emerald-500/30">
+                    Faculty Endorsed ✓
+                  </span>
+                  <button onClick={onViewTracker} className="bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                    View Full 10-Stage Pipeline →
+                  </button>
+                </div>
+              </div>
+
+              {/* Visual 10-Step Progress Strip */}
+              <div className="mt-6">
+                <div className="flex items-center justify-between mb-2 text-xs">
+                  <span className="font-semibold text-slate-300">
+                    Stage {activeApp.currentStage} of 10: <strong className="text-brand-300">{WORKFLOW_STAGES[activeApp.currentStage - 1].title}</strong>
+                  </span>
+                  <span className="text-slate-400">{activeApp.currentStage * 10}% Complete</span>
+                </div>
+                
+                {/* Visual Progress Bar */}
+                <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                  <div className="bg-gradient-to-r from-brand-500 via-sky-400 to-emerald-400 h-full rounded-full transition-all duration-500" style={{
+            width: `${activeApp.currentStage * 10}%`
+          }}></div>
+                </div>
+
+                {/* 10 Step Beads */}
+                <div className="grid grid-cols-5 sm:grid-cols-10 gap-1 mt-4 text-center">
+                  {WORKFLOW_STAGES.map(st => {
+            const isDone = st.step < activeApp.currentStage;
+            const isCurrent = st.step === activeApp.currentStage && activeApp.currentStage !== 10;
+            return <div key={st.step} className="flex flex-col items-center">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition ${isDone ? "bg-emerald-500 text-white" : isCurrent ? "bg-brand-400 text-navy-900 ring-4 ring-brand-400/30 font-black animate-pulse" : "bg-slate-800 text-slate-500"}`}>
+                          {isDone ? "✓" : st.step}
+                        </div>
+                        <span className="text-[9px] text-slate-400 mt-1 line-clamp-1 hidden sm:block">
+                          {st.title.split(" ")[0]}
+                        </span>
+                      </div>;
+          })}
+                </div>
+              </div>
+            </div>}
+
+          {/* TWO COLUMN GRID: ACTIVE MILESTONES & DOCUMENTS */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            {/* MILESTONE DELIVERABLES */}
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <Icon name="clock" className="w-5 h-5 text-brand-600" />
+                  <h3 className="font-heading font-bold text-base text-slate-900">Internship Milestones</h3>
+                </div>
+                <button onClick={onViewTracker} className="text-xs text-brand-600 hover:text-brand-800 font-semibold">
+                  View All
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {studentMilestones.length === 0 ? <p className="text-xs text-slate-400 py-4 text-center">No active milestones created yet.</p> : studentMilestones.map(ms => <div key={ms.id} onClick={() => onSelectMilestone(ms)} className="p-3.5 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-slate-50 transition cursor-pointer flex items-center justify-between">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
+                            Week {ms.weekNumber}
+                          </span>
+                          <h4 className="text-xs font-semibold text-slate-900">{ms.title}</h4>
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
+                          <span>Due: {ms.dueDate}</span>
+                          {ms.facultyFeedback && <span className="text-emerald-600">• Faculty Feedback Added</span>}
+                        </div>
+                      </div>
+
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded capitalize ${ms.status === "verified" ? "bg-emerald-50 text-emerald-700" : ms.status === "in_progress" ? "bg-amber-50 text-amber-700" : ms.status === "submitted" ? "bg-sky-50 text-sky-700" : "bg-slate-100 text-slate-600"}`}>
+                        {ms.status.replace("_", " ")}
+                      </span>
+                    </div>)}
+              </div>
+            </div>
+
+            {/* VERIFIED ACADEMIC DOCUMENTS */}
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <Icon name="fileText" className="w-5 h-5 text-brand-600" />
+                  <h3 className="font-heading font-bold text-base text-slate-900">Academic Documents</h3>
+                </div>
+                <button onClick={onViewDocs} className="text-xs text-brand-600 hover:text-brand-800 font-semibold">
+                  Manage ({studentDocs.length})
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {studentDocs.map(doc => <div key={doc.id} className="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-white rounded-lg border border-slate-200 text-brand-600">
+                        <Icon name="fileText" className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-800">{doc.title}</h4>
+                        <div className="text-[10px] text-slate-400 mt-0.5">
+                          {doc.size} • {doc.status === "verified" ? "Verified by " + doc.verifiedBy : "Awaiting review"}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <Icon name="checkCircle" className="w-3 h-3" />
+                      <span>{doc.status === "verified" ? "Verified" : "Pending"}</span>
+                    </span>
+                  </div>)}
+              </div>
+            </div>
+
+          </div>
+
+        </div>;
+}
+
+// --- 3. INTERNSHIPS OPPORTUNITIES BROWSER ---
+
+function ApplicationsPage({
+  data,
+  currentUser,
+  onViewTimeline,
+  onReview,
+  onViewCertificate
+}) {
+  const [filterStatus, setFilterStatus] = useState("All");
+
+  // Scope applications according to role
+  const scopedApplications = useMemo(() => {
+    let list = data.applications;
+    if (currentUser.role === "student") {
+      list = list.filter(a => a.studentId === currentUser.id);
+    }
+    if (filterStatus !== "All") {
+      if (filterStatus === "approved") list = list.filter(a => a.facultyStatus === "approved");
+      if (filterStatus === "pending") list = list.filter(a => a.facultyStatus === "pending");
+      if (filterStatus === "offered") list = list.filter(a => a.companyOfferStatus === "offered");
+      if (filterStatus === "completed") list = list.filter(a => a.currentStage === 10);
+    }
+    return list;
+  }, [data.applications, currentUser, filterStatus]);
+  return <div className="space-y-8">
+          
+          {/* HEADER */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
+                Application Management
+              </h1>
+              <p className="text-xs text-slate-500 mt-1">
+                Track your applications, faculty reviews, offers, and progress.
+              </p>
+            </div>
+
+            {/* Filter pills */}
+            <div className="flex flex-wrap gap-1.5">
+              {[{
+          label: "All Records",
+          val: "All"
+        }, {
+          label: "Pending Faculty",
+          val: "pending"
+        }, {
+          label: "Faculty Approved",
+          val: "approved"
+        }, {
+          label: "Offer Extended",
+          val: "offered"
+        }, {
+          label: "Completed",
+          val: "completed"
+        }].map(f => <button key={f.val} onClick={() => setFilterStatus(f.val)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${filterStatus === f.val ? "bg-brand-600 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"}`}>
+                  {f.label}
+                </button>)}
+            </div>
+          </div>
+
+          {/* APPLICATIONS TABLE */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th className="py-3.5 px-4">Application ID</th>
+                    <th className="py-3.5 px-4">Student Candidate</th>
+                    <th className="py-3.5 px-4">Target Role & Company</th>
+                    <th className="py-3.5 px-4">Application Date</th>
+                    <th className="py-3.5 px-4">Faculty Approval</th>
+                    <th className="py-3.5 px-4">Corporate Status</th>
+                    <th className="py-3.5 px-4">Current Stage</th>
+                    <th className="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {scopedApplications.length === 0 ? <tr>
+                      <td colSpan="8" className="py-12 text-center text-slate-400">
+                        No internship applications found for this filter.
+                      </td>
+                    </tr> : scopedApplications.map(app => {
+              const matchedEval = data.evaluations.find(e => e.applicationId === app.id);
+              return <tr key={app.id.length > 18 ? "APP-" + app.id.slice(0, 8).toUpperCase() : app.id} className="hover:bg-slate-50/80 transition">
+                          <td className="py-3.5 px-4 font-mono font-bold text-brand-600">
+                            {app.id.length > 18 ? "APP-" + app.id.slice(0, 8).toUpperCase() : app.id}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-semibold text-slate-900">{app.studentName}</div>
+                            <div className="text-[10px] text-slate-400">{app.studentMajor} • Score {CVGuide.gradeLabel(app.academicSnapshot || {
+                      gpa: app.studentGpa
+                    })}</div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-medium text-slate-800 flex items-center gap-1.5">
+                              <span>{app.companyLogo}</span>
+                              <span>{app.roleTitle}</span>
+                            </div>
+                            <div className="text-[10px] text-slate-500">{app.companyName}</div>
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap">
+                            {app.appliedAt ? app.appliedAt.split("T")[0] : "2026-10-18"}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className={`px-2.5 py-1 rounded-full font-bold text-[10px] capitalize inline-flex items-center gap-1 ${app.facultyStatus === "approved" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : app.facultyStatus === "rejected" ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-amber-50 text-amber-700 border border-amber-200"}`}>
+                              {app.facultyStatus === "approved" && <Icon name="checkCircle" className="w-3 h-3" />}
+                              {app.facultyStatus === "rejected" && <Icon name="xCircle" className="w-3 h-3" />}
+                              {app.facultyStatus === "pending" && <Icon name="clock" className="w-3 h-3" />}
+                              <span>{app.facultyStatus}</span>
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className={`px-2.5 py-1 rounded-full font-bold text-[10px] capitalize ${app.companyOfferStatus === "offered" ? "bg-sky-50 text-sky-700 border border-sky-200" : app.companyOfferStatus === "accepted" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}`}>
+                              {app.companyOfferStatus.replace("_", " ")}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-slate-700">Stage {app.currentStage}/10</span>
+                              <div className="w-16 bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-brand-500 h-full rounded-full" style={{
+                        width: `${app.currentStage * 10}%`
+                      }}></div>
+                              </div>
+                            </div>
+                            <div className="text-[10px] text-slate-400 truncate max-w-[130px]">
+                              {WORKFLOW_STAGES[app.currentStage - 1].title}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-2">
+                              {currentUser.role === "faculty" && app.facultyStatus === "pending" && <button onClick={() => onReview(app)} className="bg-brand-600 hover:bg-brand-700 text-white px-2.5 py-1 rounded text-xs font-semibold transition">
+                                  Endorse
+                                </button>}
+
+                              {matchedEval && <button onClick={() => onViewCertificate(matchedEval)} className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-semibold transition flex items-center gap-1">
+                                  <Icon name="award" className="w-3 h-3" />
+                                  <span>Certificate</span>
+                                </button>}
+
+                              <button onClick={() => onViewTimeline(app)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded text-xs font-semibold transition">
+                                View Timeline
+                              </button>
+                            </div>
+                          </td>
+                        </tr>;
+            })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>;
+}
+
+// --- 5. FACULTY APPROVAL PORTAL ---
+function FacultyPortalPage({
+  data,
+  currentUser,
+  onReviewApplication,
+  onVerifyDoc,
+  onEvaluateStudent
+}) {
+  const pendingApplications = data.applications.filter(a => a.facultyStatus === "pending");
+  const approvedApplications = data.applications.filter(a => a.facultyStatus === "approved" && a.currentStage >= 8);
+  const pendingDocs = data.documents.filter(d => d.status === "pending");
+  return <div className="space-y-8">
+          
+          {/* HEADER BANNER */}
+          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                <Icon name="graduation" className="w-3.5 h-3.5" />
+                <span>Faculty workspace</span>
+              </div>
+              <h1 className="font-heading text-2xl font-bold text-slate-900">Faculty review queue</h1>
+              <p className="text-xs text-slate-500 mt-1">
+                Review student applications, verify submitted work, and evaluate final reports.
+              </p>
+            </div>
+
+            <div className="flex gap-4">
+              <div className="text-center px-4 py-2 bg-amber-50 rounded-xl border border-amber-200">
+                <div className="font-heading text-xl font-bold text-amber-700">{pendingApplications.length}</div>
+                <div className="text-[10px] text-amber-600 font-semibold uppercase">Pending Reviews</div>
+              </div>
+              <div className="text-center px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-200">
+                <div className="font-heading text-xl font-bold text-emerald-700">{approvedApplications.length}</div>
+                <div className="text-[10px] text-emerald-600 font-semibold uppercase">Ready for evaluation</div>
+              </div>
+            </div>
+          </div>
+
+          {/* PENDING APPROVALS QUEUE */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h2 className="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
+                <Icon name="clock" className="w-5 h-5 text-amber-500" />
+                <span>Undergraduate Applications Awaiting Faculty Review ({pendingApplications.length})</span>
+              </h2>
+            </div>
+
+            {pendingApplications.length === 0 ? <div className="py-10 text-center text-slate-400">
+                <Icon name="checkCircle" className="w-10 h-10 text-emerald-400 mx-auto mb-2" />
+                <p className="text-xs font-semibold text-slate-600">All student internship applications have been reviewed!</p>
+              </div> : <div className="space-y-4">
+                {pendingApplications.map(app => <div key={app.id.length > 18 ? "APP-" + app.id.slice(0, 8).toUpperCase() : app.id} className="p-5 rounded-2xl border border-slate-200 hover:border-brand-400 transition bg-slate-50/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded">
+                          {app.id.length > 18 ? "APP-" + app.id.slice(0, 8).toUpperCase() : app.id}
+                        </span>
+                        <h3 className="font-heading font-bold text-sm text-slate-900">{app.studentName}</h3>
+                        <span className="text-xs text-slate-500">• {app.studentMajor}</span>
+                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                          Score: {CVGuide.gradeLabel(app.academicSnapshot || {
+                  gpa: app.studentGpa
+                })}
+                        </span>
+                      </div>
+
+                      <div className="text-xs text-slate-700 mt-2 font-medium flex items-center gap-2">
+                        <span>Target Role: <strong>{app.roleTitle}</strong> at <strong>{app.companyName}</strong></span>
+                      </div>
+
+                      {app.coverNote && <p className="text-xs text-slate-500 mt-2 italic bg-white p-2.5 rounded-lg border border-slate-200">
+                          "{app.coverNote}"
+                        </p>}
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end md:self-auto">
+                      <button onClick={() => onReviewApplication(app)} className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                        <Icon name="checkCircle" className="w-4 h-4" />
+                        <span>Review application</span>
+                      </button>
+                    </div>
+                  </div>)}
+              </div>}
+          </div>
+
+          {/* ACTIVE SUPERVISED STUDENTS READY FOR COMPLETION EVALUATION */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h2 className="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
+                <Icon name="award" className="w-5 h-5 text-brand-600" />
+                <span>Reports ready for evaluation</span>
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              {approvedApplications.map(app => {
+          const isAlreadyEvaluated = data.evaluations.some(e => e.applicationId === app.id);
+          return <div key={app.id.length > 18 ? "APP-" + app.id.slice(0, 8).toUpperCase() : app.id} className="p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+                    <div>
+                      <div className="font-bold text-xs text-slate-900">{app.studentName} — {app.roleTitle} ({app.companyName})</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        Approval Timestamp: {app.facultyReviewedAt ? app.facultyReviewedAt.split("T")[0] : "2026-10-19"} • Stage {app.currentStage}/10
+                      </div>
+                    </div>
+
+                    {isAlreadyEvaluated ? <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full flex items-center gap-1">
+                        <Icon name="checkCircle" className="w-3.5 h-3.5" />
+                        <span>Evaluation Finalized</span>
+                      </span> : <button onClick={() => onEvaluateStudent(app)} className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-1">
+                        <Icon name="star" className="w-3.5 h-3.5" />
+                        <span>Evaluate & Issue Certificate</span>
+                      </button>}
+                  </div>;
+        })}
+            </div>
+          </div>
+
+        </div>;
+}
+
+// --- 6. 10-STAGE PROGRESS TRACKER ---
+function ProgressTrackerPage({
+  data,
+  currentUser,
+  onOpenMilestoneSubmit,
+  onVerifyMilestone,
+  onGoToReport
+}) {
+  // Find active application
+  const activeApp = data.applications.find(a => currentUser.role === "student" ? a.studentId === currentUser.id : true);
+  const milestones = data.milestones.filter(m => activeApp && m.applicationId === activeApp.id);
+  if (!activeApp) {
+    return <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <Icon name="clock" className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+            <h3 className="font-heading font-bold text-base text-slate-700">No active internship progress records found</h3>
+            <p className="text-xs text-slate-500 mt-1">Submit an internship application to begin the 10-stage timeline.</p>
+          </div>;
+  }
+  return <div className="space-y-8">
+          
+          {/* HEADER */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs font-bold bg-brand-50 text-brand-700 px-2 py-0.5 rounded">
+                  {activeApp.id.length > 18 ? "APP-" + activeApp.id.slice(0, 8).toUpperCase() : activeApp.id}
+                </span>
+                <h1 className="font-heading text-2xl font-bold text-slate-900">
+                  Internship Progress & Milestone Tracker
+                </h1>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Candidate: <strong>{activeApp.studentName}</strong> • {activeApp.roleTitle} at <strong>{activeApp.companyName}</strong>
+              </p>
+            </div>
+
+            <div className="bg-brand-50 border border-brand-200 px-4 py-2 rounded-xl text-right">
+              <div className="text-[10px] uppercase font-bold text-brand-700 tracking-wider">Overall Progress</div>
+              <div className="font-heading text-xl font-black text-brand-900">{activeApp.currentStage * 10}% Complete</div>
+            </div>
+          </div>
+
+          {/* THE 10-STAGE INTERACTIVE TIMELINE */}
+          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+            <h2 className="font-heading font-bold text-base text-slate-900 mb-6 flex items-center gap-2">
+              <Icon name="clock" className="w-5 h-5 text-brand-600" />
+              <span>10-stage internship journey</span>
+            </h2>
+
+            <div className="relative border-l-2 border-slate-200 ml-4 sm:ml-6 space-y-8 pb-4">
+              {WORKFLOW_STAGES.map(st => {
+          const isCompleted = st.step < activeApp.currentStage || activeApp.currentStage === 10;
+          const isCurrent = st.step === activeApp.currentStage;
+          const isUpcoming = st.step > activeApp.currentStage;
+          return <div key={st.step} className="relative pl-6 sm:pl-8 group">
+                    {/* Circle Node */}
+                    <div className={`absolute -left-[17px] top-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all ${isCompleted ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20" : isCurrent ? "bg-brand-600 text-white ring-4 ring-brand-100 timeline-pulse font-extrabold" : "bg-slate-100 text-slate-400 border-2 border-slate-300"}`}>
+                      {isCompleted ? "✓" : st.step}
+                    </div>
+
+                    <div className={`p-4 rounded-xl border transition ${isCurrent ? "bg-brand-50/60 border-brand-300 shadow-sm" : isCompleted ? "bg-slate-50/70 border-slate-200" : "bg-white border-slate-100 opacity-60"}`}>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-heading font-bold text-sm text-slate-900">
+                              Stage {st.step}: {st.title}
+                            </span>
+                            {isCurrent && <span className="text-[10px] font-extrabold bg-brand-600 text-white px-2 py-0.5 rounded uppercase tracking-wider animate-pulse">
+                                Current stage
+                              </span>}
+                            {isCompleted && <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                                Completed
+                              </span>}
+                          </div>
+                          <p className="text-xs text-slate-600 mt-1">{st.desc}</p>
+                        </div>
+
+                        {/* Interactive stage action */}
+                        {isCurrent && <div className="self-start sm:self-auto">
+                            {st.step === 6 && <button onClick={onGoToReport} className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                                Log Milestone Updates →
+                              </button>}
+                          </div>}
+                      </div>
+                    </div>
+                  </div>;
+        })}
+            </div>
+          </div>
+
+          {/* MILESTONES VERIFICATION SECTION */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h2 className="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
+                <Icon name="checkCircle" className="w-5 h-5 text-emerald-600" />
+                <span>Milestones & faculty feedback</span>
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              {milestones.map(ms => <div key={ms.id} className="p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold bg-slate-100 text-slate-800 px-2 py-0.5 rounded">
+                        Week {ms.weekNumber}
+                      </span>
+                      <h4 className="text-xs font-bold text-slate-900">{ms.title}</h4>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded capitalize ${ms.status === "verified" ? "bg-emerald-50 text-emerald-700" : ms.status === "in_progress" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
+                        {ms.status.replace("_", " ")}
+                      </span>
+                    </div>
+
+                    {ms.submissionNotes && <p className="text-xs text-slate-600 bg-slate-50 p-2 rounded border border-slate-200">
+                        <strong>Student Notes:</strong> {ms.submissionNotes}
+                      </p>}
+
+                    {ms.facultyFeedback && <p className="text-xs text-emerald-700 bg-emerald-50 p-2 rounded border border-emerald-200">
+                        <strong>Faculty Feedback:</strong> {ms.facultyFeedback}
+                      </p>}
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end md:self-auto">
+                    {currentUser.role === "student" && activeApp.currentStage === 6 && ms.status !== "verified" && <button onClick={() => onOpenMilestoneSubmit(ms)} className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                        Submit Deliverable
+                      </button>}
+
+                    {currentUser.role === "faculty" && ms.status === "submitted" && <button onClick={() => onVerifyMilestone(ms.id)} className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                        Verify Deliverable ✓
+                      </button>}
+                  </div>
+                </div>)}
+            </div>
+          </div>
+
+        </div>;
+}
+
+// --- 7. DOCUMENT MANAGEMENT PAGE ---
+function DocumentsPage({
+  data,
+  currentUser,
+  onUploadClick,
+  onPreviewDoc,
+  onVerifyDoc
+}) {
+  const docs = currentUser.role === "student" ? data.documents.filter(d => d.studentId === currentUser.id) : data.documents;
+  return <div className="space-y-8">
+          
+          {/* HEADER */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
+                Documents & verification
+              </h1>
+              <p className="text-xs text-slate-500 mt-1">
+                Upload and inspect resumes, offer letters, university agreements (NOC), milestone reports, and certificates.
+              </p>
+            </div>
+
+            <button onClick={onUploadClick} disabled={currentUser.role !== "student"} className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto">
+              <Icon name="upload" className="w-4 h-4" />
+              <span>Upload New Document</span>
+            </button>
+          </div>
+
+          {/* DOCUMENTS GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {docs.length === 0 && <p className="text-sm text-slate-500">No documents yet. Upload your resume or a supporting PDF to get started.</p>}
+      {docs.map(doc => <div key={doc.id} className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-start justify-between">
+                    <div className="p-3 bg-brand-50 text-brand-600 rounded-xl">
+                      <Icon name="fileText" className="w-6 h-6" />
+                    </div>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${doc.status === "verified" ? "bg-emerald-100 text-emerald-800" : doc.status === "rejected" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}`}>
+                      {doc.status}
+                    </span>
+                  </div>
+
+                  <h3 className="font-heading font-bold text-sm text-slate-900 mt-4 break-words">{doc.title}</h3>
+                  <div className="text-xs text-slate-500 mt-1 uppercase font-semibold text-[10px]">
+                    Category: <strong className="text-slate-700">{doc.docType.replace("_", " ")}</strong>
+                  </div>
+
+                  <div className="text-[11px] text-slate-400 mt-3 space-y-1">
+                    <div>{doc.sample ? "Sample record · no attached file" : "Size: " + doc.size}</div>
+                    <div>Uploaded: {doc.uploadedAt ? doc.uploadedAt.split("T")[0] : "2026-10-18"}</div>
+                    {doc.verifiedBy && <div className="text-emerald-700 font-medium">
+                        Verified by: {doc.verifiedBy}
+                      </div>}
+                  </div>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <button onClick={() => onPreviewDoc(doc)} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 rounded-lg transition text-center flex items-center justify-center gap-1">
+                    <Icon name="eye" className="w-3.5 h-3.5" />
+                    <span>View File</span>
+                  </button>
+
+                  {currentUser.role === "faculty" && doc.status !== "verified" && <button onClick={() => onVerifyDoc(doc.id)} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-lg transition text-center">
+                      Verify document
+                    </button>}
+                </div>
+              </div>)}
+          </div>
+
+        </div>;
+}
+
+// --- 8. EVALUATIONS & CERTIFICATES PAGE ---
+
+function CompaniesPage({
+  data,
+  currentUser,
+  onAddCompany,
+  onPostRole
+}) {
+  return <div className="space-y-8">
+          
+          {/* HEADER */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="font-heading text-2xl sm:text-3xl font-bold text-slate-900">
+                Company directory
+              </h1>
+              <p className="text-xs text-slate-500 mt-1">
+                Maintain corporate profiles, university recruiting liaisons, and accredited internship openings.
+              </p>
+            </div>
+
+            {currentUser.role === "admin" && <button onClick={onAddCompany} className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto">
+                <Icon name="plus" className="w-4 h-4" />
+                <span>Onboard New Partner Company</span>
+              </button>}
+          </div>
+
+          {/* COMPANIES GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {data.companies.map(comp => {
+        const compRoles = data.internships.filter(i => i.companyId === comp.id);
+        return <div key={comp.id} className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition border border-slate-200 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between">
+                      <span className="text-4xl p-2.5 bg-slate-50 rounded-2xl border border-slate-200">{comp.logo}</span>
+                      <span className="text-[10px] font-bold bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full border border-brand-200">
+                        {compRoles.length} Active Listings
+                      </span>
+                    </div>
+
+                    <h3 className="font-heading font-bold text-base text-slate-900 mt-4">{comp.name}</h3>
+                    <div className="text-xs font-semibold text-brand-600 mt-0.5">{comp.industry}</div>
+
+                    <p className="text-xs text-slate-600 mt-3 leading-relaxed line-clamp-3">
+                      {comp.description}
+                    </p>
+
+                    <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                      <div>📍 Headquarters: <strong>{comp.headquarters}</strong></div>
+                      <div>✉️ Recruiting Liaison: <strong>{comp.contactEmail}</strong></div>
+                      <div>🌐 Website: <a href={comp.website} target="_blank" className="text-brand-600 underline">{comp.website}</a></div>
+                    </div>
+                  </div>
+
+                  {currentUser.role === "admin" && <div className="mt-6 pt-4 border-t border-slate-100 flex gap-2">
+                      <button onClick={() => onPostRole(comp)} className="w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2 rounded-lg transition">
+                        + Post Role For Partner
+                      </button>
+                    </div>}
+                </div>;
+      })}
+          </div>
+
+        </div>;
+}
+
+// --- 10. ADMIN ANALYTICS DASHBOARD ---
+
+function ApplyModal({
+  internship,
+  currentUser,
+  onClose,
+  onSubmit
+}) {
+  const [coverNote, setCoverNote] = useState("");
+  const [agreedHonorCode, setAgreedHonorCode] = useState(false);
+  return <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fadeIn space-y-5">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">
+                  Academic Internship Application
+                </span>
+                <h3 className="font-heading font-bold text-lg text-slate-900 mt-1">{internship.title}</h3>
+                <div className="text-xs text-slate-500">{internship.companyName} • {internship.stipend}</div>
+              </div>
+              <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+                <Icon name="x" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                <div>Candidate: <strong>{currentUser.fullName}</strong> ({currentUser.studentId})</div>
+                <div>Major: <strong>{currentUser.major}</strong> • GPA (self-reported): <strong>{CVGuide.gradeLabel(currentUser)}</strong></div>
+                <div>Resume: <span className="text-brand-600 font-medium">Upload your resume in Documents</span></div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Statement of Interest / Cover Note
+                </label>
+                <textarea rows="4" placeholder="Explain why you are an ideal fit for this position and how it aligns with your academic coursework..." value={coverNote} onChange={e => setCoverNote(e.target.value)} className="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+              </div>
+
+              <div className="flex items-start gap-2 pt-1">
+                <input type="checkbox" id="honor" checked={agreedHonorCode} onChange={e => setAgreedHonorCode(e.target.checked)} className="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <label htmlFor="honor" className="text-[11px] text-slate-600 cursor-pointer">
+                  I have checked my profile and understand this is a practice application.
+                </label>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <button onClick={onClose} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition">
+                Cancel
+              </button>
+              <button disabled={!agreedHonorCode || !coverNote.trim()} onClick={() => onSubmit({
+          coverNote
+        })} className="flex-1 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                Submit Application
+              </button>
+            </div>
+          </div>
+        </div>;
+}
+
+// --- FACULTY REVIEW MODAL ---
+function FacultyReviewModal({
+  application,
+  onClose,
+  onApprove,
+  onReject
+}) {
+  const [comment, setComment] = useState("");
+  return <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fadeIn space-y-5">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">
+                  Faculty review
+                </span>
+                <h3 className="font-heading font-bold text-lg text-slate-900 mt-1">Review: {application.studentName}</h3>
+                <div className="text-xs text-slate-500">{application.roleTitle} at {application.companyName}</div>
+              </div>
+              <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+                <Icon name="x" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                <div>Candidate: <strong>{application.studentName}</strong></div>
+                <div>Major: <strong>{application.studentMajor}</strong></div>
+                <div>Academic GPA: <strong className="text-emerald-700">{application.studentGpa} / 4.00 (self-reported)</strong></div>
+                <div>Project record: <strong>Demonstration only</strong></div>
+              </div>
+
+              {application.coverNote && <div className="p-3 bg-white rounded-xl border border-slate-200 text-slate-600 italic">
+                  "{application.coverNote}"
+                </div>}
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Review feedback
+                </label>
+                <textarea rows="3" placeholder="e.g. Student has satisfied prerequisite courses in Distributed Systems. Approved for academic credit." value={comment} onChange={e => setComment(e.target.value)} className="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <button onClick={() => onReject(comment || "Application does not meet current departmental prerequisites.")} className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold py-2.5 rounded-xl transition">
+                Reject application
+              </button>
+              <button onClick={() => onApprove(comment || "Approved for this practice internship.")} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                Approve application
+              </button>
+            </div>
+          </div>
+        </div>;
+}
+
+// --- EVALUATION MODAL (FACULTY) ---
+
+function CertificateModal({
+  evaluation,
+  onClose
+}) {
+  return <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl border-4 border-amber-500/40 animate-fadeIn relative">
+            <button onClick={onClose} className="absolute right-5 top-5 text-slate-400 hover:text-slate-600 no-print">
+              <Icon name="x" className="w-6 h-6" />
+            </button>
+
+            {/* CERTIFICATE PRINTABLE AREA */}
+            <div id="printable-area" className="text-center p-6 border-2 border-dashed border-slate-200 rounded-2xl relative bg-gradient-to-b from-amber-50/20 via-white to-sky-50/20">
+              {/* Seal */}
+              <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-brand-700 to-navy-900 text-amber-300 flex items-center justify-center shadow-md mb-4">
+                <Icon name="graduation" className="w-8 h-8" />
+              </div>
+
+              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                CIMS · Group project demonstration
+              </div>
+
+              <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">
+                Certificate of Internship Completion
+              </h2>
+
+              <p className="text-xs text-slate-500 mt-1">This project demonstration certificate is awarded to</p>
+
+              <div className="font-heading text-2xl sm:text-3xl font-black text-brand-700 my-4 tracking-tight underline decoration-amber-400 decoration-2 underline-offset-4">
+                {evaluation.studentName}
+              </div>
+
+              <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                for completing the demonstration internship workflow as a <strong>{evaluation.roleTitle}</strong> at <strong>{evaluation.companyName}</strong>, achieving a final academic performance rating of:
+              </p>
+
+              <div className="inline-block my-4 px-6 py-2 rounded-xl bg-emerald-50 border border-emerald-300">
+                <span className="font-heading text-xl font-black text-emerald-800">
+                  Grade: {evaluation.grade} (Demonstration only)
+                </span>
+              </div>
+
+              <div className="mt-6 pt-6 border-t border-slate-200 grid grid-cols-2 text-left text-xs text-slate-600">
+                <div>
+                  <div className="font-bold text-slate-900">{evaluation.evaluatedBy}</div>
+                  <div className="text-[10px] text-slate-400">Head Faculty Internship Coordinator</div>
+                  <div className="text-[10px] text-emerald-600 font-semibold mt-0.5">Faculty evaluation recorded</div>
+                </div>
+
+                <div className="text-right">
+                  <div className="font-mono font-bold text-slate-900 text-[11px]">{evaluation.certificateNumber || "CIMS-CERT-2026-8812"}</div>
+                  <div className="text-[10px] text-slate-400">Evaluated: {evaluation.evaluatedAt ? evaluation.evaluatedAt.split("T")[0] : "2026-10-23"}</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">Sample certificate · Not an official credential</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3 no-print">
+              <button onClick={() => window.print()} className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition shadow flex items-center gap-1.5">
+                <Icon name="download" className="w-4 h-4" />
+                <span>Print / Save as PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>;
+}
+
+// --- DOCUMENT PREVIEW MODAL ---
+
+function MilestoneModal({
+  milestone,
+  currentUser,
+  onClose,
+  onSubmit,
+  onVerify
+}) {
+  const [notes, setNotes] = useState(milestone.submissionNotes || "");
+  const [feedback, setFeedback] = useState(milestone.facultyFeedback || "");
+  return <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fadeIn space-y-4">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase text-brand-600 bg-brand-50 px-2 py-0.5 rounded">
+                  Week {milestone.weekNumber} Milestone
+                </span>
+                <h3 className="font-heading font-bold text-base text-slate-900 mt-1">{milestone.title}</h3>
+                <div className="text-xs text-slate-500">Target Due Date: {milestone.dueDate}</div>
+              </div>
+              <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+                <Icon name="x" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              {currentUser.role === "student" ? <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Progress Summary & Completed Deliverables
+                  </label>
+                  <textarea rows="4" placeholder="Describe tasks completed, PRs merged, unit tests executed, and blockers resolved..." value={notes} onChange={e => setNotes(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div> : <div>
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 mb-3">
+                    <strong>Student Submission:</strong>
+                    <p className="mt-1 text-slate-600">{milestone.submissionNotes || "No notes submitted yet."}</p>
+                  </div>
+
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Coordinator Feedback & Guidance
+                  </label>
+                  <textarea rows="3" placeholder="Provide constructive guidance and accreditation verification notes..." value={feedback} onChange={e => setFeedback(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div>}
+            </div>
+
+            <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <button onClick={onClose} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition">
+                Close
+              </button>
+
+              {currentUser.role === "student" ? <button disabled={!notes.trim()} onClick={() => onSubmit(notes)} className="flex-1 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                  Submit Deliverable
+                </button> : <button onClick={() => onVerify(feedback || "Verified and approved by Faculty.")} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                  Verify Milestone ✓
+                </button>}
+            </div>
+          </div>
+        </div>;
+}
+
+// --- ADD COMPANY MODAL ---
+function AddCompanyModal({
+  onClose,
+  onSubmit
+}) {
+  const [name, setName] = useState("");
+  const [industry, setIndustry] = useState("");
+  const [headquarters, setHeadquarters] = useState("");
+  const [website, setWebsite] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [description, setDescription] = useState("");
+  const [logo, setLogo] = useState("🏢");
+  return <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fadeIn space-y-4">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-heading font-bold text-base text-slate-900">Onboard Corporate Partner</h3>
+                <p className="text-xs text-slate-500">Register a new accredited employer to post university internships.</p>
+              </div>
+              <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+                <Icon name="x" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Company Name</label>
+                <input type="text" placeholder="e.g. Apex AI Research Labs" value={name} onChange={e => setName(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Industry Sector</label>
+                  <input type="text" placeholder="e.g. Artificial Intelligence" value={industry} onChange={e => setIndustry(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Logo Emoji / Icon</label>
+                  <input type="text" placeholder="e.g. 🤖" value={logo} onChange={e => setLogo(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200 text-center text-lg" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Headquarters</label>
+                  <input type="text" placeholder="e.g. San Francisco, CA" value={headquarters} onChange={e => setHeadquarters(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Campus Contact Email</label>
+                  <input type="email" placeholder="careers@apex.ai" value={contactEmail} onChange={e => setContactEmail(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200" />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">About Company</label>
+                <textarea rows="2" placeholder="Brief summary of company focus and internship mentoring culture..." value={description} onChange={e => setDescription(e.target.value)} className="w-full p-2 rounded-xl border border-slate-200"></textarea>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <button onClick={onClose} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition">
+                Cancel
+              </button>
+              <button disabled={!name.trim()} onClick={() => onSubmit({
+          name,
+          industry,
+          headquarters,
+          website,
+          contactEmail,
+          description,
+          logo
+        })} className="flex-1 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                Save Company
+              </button>
+            </div>
+          </div>
+        </div>;
+}
+
+// --- ADD INTERNSHIP MODAL ---
+function AddInternshipModal({
+  companies,
+  onClose,
+  onSubmit
+}) {
+  const [title, setTitle] = useState("");
+  const [companyId, setCompanyId] = useState(companies[0] ? companies[0].id : "");
+  const [department, setDepartment] = useState("Computer Science");
+  const [stipend, setStipend] = useState("₹15,000 / month (demo)");
+  const [duration, setDuration] = useState("12 weeks");
+  const [mode, setMode] = useState("Hybrid");
+  const [location, setLocation] = useState("India");
+  const [deadline, setDeadline] = useState(Project.day(30));
+  const [description, setDescription] = useState("");
+  const [skillsStr, setSkillsStr] = useState("React, TypeScript, Node.js");
+  const [eligibility, setEligibility] = useState("Minimum 3.2 GPA. Junior or Senior standing.");
+  return <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fadeIn space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-heading font-bold text-base text-slate-900">Publish New Internship Position</h3>
+                <p className="text-xs text-slate-500">Create an accredited opportunity open for student applications.</p>
+              </div>
+              <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+                <Icon name="x" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Internship Title</label>
+                <input type="text" placeholder="e.g. Full-Stack Cloud Engineer Intern" value={title} onChange={e => setTitle(e.target.value)} className="w-full p-2.5 rounded-xl border border-slate-200" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Partner Company</label>
+                  <select value={companyId} onChange={e => setCompanyId(e.target.value)} className="w-full p-2 rounded-xl border border-slate-200">
+                    {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Department</label>
+                  <select value={department} onChange={e => setDepartment(e.target.value)} className="w-full p-2 rounded-xl border border-slate-200">
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Data & AI">Data & AI</option>
+                    <option value="Mechanical & Robotics">Mechanical & Robotics</option>
+                    <option value="Electrical & Hardware">Electrical & Hardware</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Stipend</label>
+                  <input type="text" value={stipend} onChange={e => setStipend(e.target.value)} className="w-full p-2 rounded-lg border border-slate-200" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Mode</label>
+                  <select value={mode} onChange={e => setMode(e.target.value)} className="w-full p-2 rounded-lg border border-slate-200">
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Remote">Remote</option>
+                    <option value="On-site">On-site</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Deadline</label>
+                  <input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} className="w-full p-2 rounded-lg border border-slate-200" />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Required Skills (Comma separated)</label>
+                <input type="text" value={skillsStr} onChange={e => setSkillsStr(e.target.value)} className="w-full p-2 rounded-xl border border-slate-200" />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Job Description & Responsibilities</label>
+                <textarea rows="3" value={description} onChange={e => setDescription(e.target.value)} placeholder="Detail project responsibilities and learning outcomes..." className="w-full p-2.5 rounded-xl border border-slate-200"></textarea>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <button onClick={onClose} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition">
+                Cancel
+              </button>
+              <button disabled={!title.trim()} onClick={() => onSubmit({
+          title,
+          companyId,
+          department,
+          stipend,
+          duration,
+          mode,
+          location,
+          deadline,
+          description: description || "Join the engineering team for a hands-on accredited capstone internship.",
+          skillsRequired: skillsStr.split(",").map(s => s.trim()).filter(Boolean),
+          eligibility
+        })} className="flex-1 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                Publish Opportunity
+              </button>
+            </div>
+          </div>
+        </div>;
+}
+
+// --- LOGIN MODAL ---
+
+const DB_KEY = 'cims_complete_v3',
+  SESSION_KEY = 'cims_complete_session';
+const TEAMS = [['Bikram Jit Singh', 'UI/UX & HTML'], ['Takshak Sharma', 'CSS'], ['Harsh Srivastava', 'JavaScript']];
+const fmtDate = s => s ? new Date(s).toLocaleDateString('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric'
+}) : '—';
+const Button = ({
+  children,
+  secondary = false,
+  ...p
+}) => <button className={'ui-button ' + (secondary ? 'secondary' : '')} {...p}>{children}</button>;
+const Empty = ({
+  children
+}) => <div className="ui-empty">{children}</div>;
+const Heading = ({
+  title,
+  children,
+  action
+}) => <div className="ui-heading"><div><h1>{title}</h1>{children && <p>{children}</p>}</div>{action}</div>;
+function Modal({
+  title,
+  onClose,
+  children
+}) {
+  return <div className="ui-overlay" onClick={e => e.target === e.currentTarget && onClose()}><section className="ui-modal" role="dialog" aria-modal="true" aria-label={title}><header><h2>{title}</h2><button onClick={onClose} aria-label="Close dialog">✕</button></header>{children}</section></div>;
+}
+function Field({
+  label,
+  children
+}) {
+  return <label className="ui-field"><span>{label}</span>{children}</label>;
+}
+async function passwordHash(password, salt) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({
+    name: 'PBKDF2',
+    salt: enc.encode(salt),
+    iterations: 100000,
+    hash: 'SHA-256'
+  }, key, 256);
+  return Array.from(new Uint8Array(bits), n => n.toString(16).padStart(2, '0')).join('');
+}
+function fileStore(action, id, file) {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open('cims_document_files', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onerror = () => reject(Error('Document storage is unavailable.'));
+    r.onsuccess = () => {
+      const db = r.result,
+        tx = db.transaction('files', action === 'get' ? 'readonly' : 'readwrite'),
+        store = tx.objectStore('files');
+      const q = action === 'get' ? store.get(id) : action === 'delete' ? store.delete(id) : store.put(file, id);
+      let result;
+      q.onsuccess = () => result = q.result;
+      tx.oncomplete = () => {
+        db.close();
+        resolve(result);
+      };
+      tx.onerror = () => {
+        db.close();
+        reject(Error('Unable to save the document.'));
+      };
+    };
+  });
+}
+function EducationFields({
+  form,
+  setForm
+}) {
+  const f = (key, value) => setForm({
+    ...form,
+    [key]: value
+  });
+  return <><ProfilePresets form={form} setForm={setForm} /><div className="ui-grid two"><Field label="Education"><select value={form.degree} onChange={e => f('degree', e.target.value)}>{['B.Tech', 'B.E', 'BCA', 'B.Sc', 'BBA', 'B.Com', 'B.Des', 'Diploma', 'MBA', 'M.Tech', 'M.E', 'MCA', 'M.Sc', 'Other'].map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Branch / area of study"><select value={form.branch} onChange={e => f('branch', e.target.value)}>{['Computer Science', 'Information Technology', 'Data Science', 'Business', 'Commerce', 'Design', 'Mechanical / Electronics', 'Other'].map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Year of study"><select value={form.studyYear} onChange={e => f('studyYear', e.target.value)}>{['1', '2', '3', '4', '5', 'Graduate'].map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Graduation year"><input required type="number" min="2020" max="2040" value={form.graduationYear} onChange={e => f('graduationYear', e.target.value)} /></Field><Field label="Career interest"><select value={form.interest} onChange={e => f('interest', e.target.value)}><option value="">Suggest from my education</option>{Object.keys(Project.paths).map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Preferred work mode"><select value={form.preferredMode} onChange={e => f('preferredMode', e.target.value)}>{['Any', 'Remote', 'Hybrid', 'On-site'].map(x => <option key={x}>{x}</option>)}</select></Field></div><Field label="Skills (separate with commas)"><input placeholder="HTML, CSS, Communication" value={form.skillsText} onChange={e => f('skillsText', e.target.value)} /></Field><AcademicFields form={form} setForm={setForm} required /></>;
+}
+function AccountForm({
+  users,
+  onLogin,
+  onRegister,
+  onClose
+}) {
+  const [register, setRegister] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [form, setForm] = useState({
+      fullName: '',
+      email: '',
+      password: '',
+      degree: 'B.Tech',
+      branch: 'Computer Science',
+      studyYear: '1',
+      graduationYear: String(new Date().getFullYear() + 4),
+      interest: '',
+      preferredMode: 'Any',
+      skillsText: ''
+    });
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const email = form.email.trim().toLowerCase();
+      if (register) {
+        if (users.some(u => u.email.toLowerCase() === email)) throw Error('An account with this email already exists. Sign in instead.');
+        const salt = Project.uid();
+        await onRegister({
+          ...form,
+          email,
+          password: undefined,
+          passwordHash: await passwordHash(form.password, salt),
+          salt
+        });
+      } else {
+        const u = users.find(u => u.email.toLowerCase() === email && !u.demo);
+        if (!u || (await passwordHash(form.password, u.salt)) !== u.passwordHash) throw Error('Email or password is incorrect. Demo accounts use the demo buttons.');
+        onLogin(u);
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <Modal title={register ? 'Create your student profile' : 'Sign in to your account'} onClose={onClose}><p className="ui-muted">Your account and progress are saved in this browser. Use a project-only password.</p><form onSubmit={submit}>{register && <Field label="Full name"><input required maxLength="80" value={form.fullName} onChange={e => setForm({
+          ...form,
+          fullName: e.target.value
+        })} /></Field>}<Field label="Email"><input required type="email" autoComplete="email" value={form.email} onChange={e => setForm({
+          ...form,
+          email: e.target.value
+        })} /></Field><Field label="Password"><input required type="password" minLength="8" autoComplete={register ? 'new-password' : 'current-password'} value={form.password} onChange={e => setForm({
+          ...form,
+          password: e.target.value
+        })} /></Field>{register && <EducationFields form={form} setForm={setForm} />}<p role="alert" className="ui-error">{error}</p><div className="ui-actions"><Button disabled={busy}>{busy ? 'Saving…' : register ? 'Create account' : 'Sign in'}</Button><Button type="button" secondary onClick={() => {
+          setRegister(!register);
+          setError('');
+        }}>{register ? 'Already have an account?' : 'Create an account'}</Button></div></form></Modal>;
+}
+function Landing({
+  users,
+  onLogin,
+  onAccount,
+  onCreateDemo,
+  theme,
+  toggleTheme
+}) {
+  return <div className="ui-landing"><nav><a href="#" className="ui-logo"><span>C</span>CIMS</a><div className="ui-actions"><Button secondary onClick={toggleTheme}>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</Button><Button onClick={onAccount}>Sign in / Create account</Button></div></nav><section className="ui-hero"><div><span className="ui-eyebrow">CAMPUS INTERNSHIP MANAGEMENT</span><h1>Your next step.<br /><em>A clearer path.</em></h1><p>Find an internship that fits your education. Apply, track every stage, and turn your experience into something you can show.</p><div className="ui-actions"><Button onClick={onAccount}>Build your student profile →</Button><a href="#demo" className="ui-link">Try a demo account</a></div><div className="ui-pills"><span>12 practice opportunities</span><span>10-stage tracking</span><span>Personalised guidance</span></div></div><div className="ui-journey"><span className="ui-eyebrow">FROM DISCOVERY TO COMPLETION</span><h2>One place. Every step.</h2>{[['01', 'Discover your fit', 'Education, skills, and career interests.'], ['02', 'Apply with clarity', 'Requirements, documents, and faculty review.'], ['03', 'Keep moving forward', 'Offers, milestones, feedback, and your certificate.']].map(x => <div className="ui-journey-row" key={x[0]}><b>{x[0]}</b><div><h3>{x[1]}</h3><p>{x[2]}</p></div></div>)}</div></section><section id="demo"><Heading title="Explore the complete experience" action={<Button secondary onClick={onCreateDemo}>+ Create demo profile</Button>}>Choose a demo role. Each student has a separate profile and application history.</Heading><div className="ui-grid four">{users.filter(u => u.demo).map(u => <button key={u.id} className="ui-card ui-account" onClick={() => onLogin(u)}><span className="ui-avatar">{u.fullName.split(' ').map(s => s[0]).slice(0, 2).join('')}</span><span className="ui-eyebrow">{u.role} demo</span><h3>{u.fullName}</h3><p>{u.role === 'student' ? u.major : u.role === 'faculty' ? 'Review, verify & evaluate' : 'Manage companies, offers & analytics'}</p><span className="ui-link">Enter workspace →</span></button>)}</div></section><TeamFooter /></div>;
+}
+function TeamFooter() {
+  return <footer className="ui-footer"><div><strong>CIMS</strong><p>CSE 326 · Campus Internship Management System</p></div><div className="ui-team">{TEAMS.map(([name, role]) => <div key={name}><strong>{name}</strong><span>{role}</span></div>)}</div><p className="ui-muted">Group project · Browser-based demonstration</p></footer>;
+}
+function HomePage({
+  data,
+  currentUser,
+  go
+}) {
+  const apps = data.applications.filter(a => currentUser.role !== 'student' || a.studentId === currentUser.id),
+    jobs = [...data.internships].filter(j => j.status === 'active').sort((a, b) => Project.match(currentUser, b).score - Project.match(currentUser, a).score).slice(0, 3);
+  return <><div className="ui-welcome"><div><span className="ui-eyebrow">YOUR INTERNSHIP WORKSPACE</span><h1>Welcome, {currentUser.fullName.replace(/^(Dr\.|Dean)\s+/, '').split(' ')[0]}.</h1><p>{currentUser.role === 'student' ? 'A little direction. A meaningful next step.' : 'Keep students moving from application to completion.'}</p><Button onClick={() => go(currentUser.role === 'student' ? 'internships' : currentUser.role === 'faculty' ? 'facultyPortal' : 'adminAnalytics')}>{currentUser.role === 'student' ? 'Explore opportunities →' : 'Open your dashboard →'}</Button></div><div className="ui-welcome-aside"><span>YOUR NEXT STEP</span><h3>{currentUser.role === 'student' ? apps.length ? 'Keep your progress up to date' : 'Find an opportunity that fits' : 'Review the latest activity'}</h3><p>{currentUser.role === 'student' ? `${currentUser.degree} · ${currentUser.branch} · ${currentUser.interest || 'Explore your interests'}` : 'Applications, documents, milestones, and outcomes in one workspace.'}</p></div></div><div className="ui-grid four">{[['Open opportunities', data.internships.filter(j => j.status === 'active' && j.deadline >= Project.day()).length, 'internships'], ['Applications', apps.length, 'applications'], ['In progress', apps.filter(a => a.currentStage >= 6 && a.currentStage < 10).length, 'progressTracker'], ['Completed', apps.filter(a => a.currentStage === 10).length, 'evaluations']].map(([label, n, page]) => <button className="ui-stat" key={label} onClick={() => go(page)}><span>{label}</span><strong>{n}</strong><small>View details ↗</small></button>)}</div>{currentUser.role === 'student' && <><Heading title="Recommended for your direction" action={<Button secondary onClick={() => go('guide')}>View my career guide</Button>}>Based on your education, interests, skills, and work preference.</Heading><div className="ui-grid three">{jobs.map(j => <article className="ui-card" key={j.id}><span className="ui-tag">{j.department}</span><h3>{j.title}</h3><p>{j.companyName} · {j.mode}</p><p className="ui-muted">{Project.match(currentUser, j).reason}</p><Button secondary onClick={() => go('internships')}>Explore internships →</Button></article>)}</div></>}<div className="ui-grid two"><section className="ui-card"><h2>Everything stays connected</h2><p>Application → faculty review → company referral → offer → internship → milestones → report → evaluation → certificate.</p><Button secondary onClick={() => go('progressTracker')}>Open the 10-stage tracker</Button></section><section className="ui-card"><h2>Present the full workflow</h2><p>Use the student, faculty, and administrator demo accounts to complete each step. Progress stays saved when you switch roles.</p><Button secondary onClick={() => go('about')}>Project guide & team</Button></section></div></>;
+}
+function PracticeInternshipsPage({
+  data,
+  currentUser,
+  onApply,
+  onAddInternship,
+  onSave,
+  onToggle
+}) {
+  const [search, setSearch] = useState(''),
+    [dept, setDept] = useState('All'),
+    [mode, setMode] = useState('All'),
+    [duration, setDuration] = useState('All'),
+    [scope, setScope] = useState('All'),
+    [sort, setSort] = useState('recommended');
+  const student = currentUser.role === 'student';
+  let jobs = data.internships.filter(j => (student ? j.status === 'active' : true) && (j.title + ' ' + j.companyName + ' ' + j.skillsRequired.join(' ')).toLowerCase().includes(search.toLowerCase()) && (dept === 'All' || j.department === dept) && (mode === 'All' || j.mode === mode) && (duration === 'All' || (duration === 'short' ? parseInt(j.duration) <= 8 : parseInt(j.duration) > 8)) && (scope !== 'Saved' || currentUser.saved?.includes(j.id)) && (scope !== 'For me' || Project.match(currentUser, j).relevant));
+  jobs.sort((a, b) => sort === 'deadline' ? a.deadline.localeCompare(b.deadline) : sort === 'title' ? a.title.localeCompare(b.title) : Project.match(currentUser, b).score - Project.match(currentUser, a).score);
+  return <><Heading title="Find your next opportunity" action={currentUser.role === 'admin' && <Button onClick={onAddInternship}>+ Publish internship</Button>}>Browse all original opportunities and new roles across six career areas.</Heading><div className="ui-notice">Practice listings use fictional companies. For real employer requirements and career links, open Companies.</div><section className="ui-card ui-filters"><Field label="Search internships"><input type="search" placeholder="Role, company, or skill" value={search} onChange={e => setSearch(e.target.value)} /></Field><Field label="Department"><select value={dept} onChange={e => setDept(e.target.value)}><option>All</option>{[...new Set(data.internships.map(j => j.department))].map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Work mode"><select value={mode} onChange={e => setMode(e.target.value)}>{['All', 'Remote', 'Hybrid', 'On-site'].map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Duration"><select value={duration} onChange={e => setDuration(e.target.value)}><option value="All">Any duration</option><option value="short">Up to 8 weeks</option><option value="long">More than 8 weeks</option></select></Field><Field label="Sort by"><select value={sort} onChange={e => setSort(e.target.value)}><option value="recommended">Recommended</option><option value="deadline">Closing soon</option><option value="title">Title A–Z</option></select></Field></section><div className="ui-heading"><div className="ui-tabs">{['All', 'For me', 'Saved'].map(x => <button aria-pressed={scope === x} key={x} onClick={() => setScope(x)}>{x}</button>)}</div><span className="ui-muted">{jobs.length} opportunities</span></div>{!jobs.length && <Empty>No matches. Try another filter or save an opportunity to find it here.</Empty>}<div className="ui-grid two">{jobs.map(j => {
+        const applied = data.applications.some(a => a.studentId === currentUser.id && a.internshipId === j.id),
+          saved = currentUser.saved?.includes(j.id),
+          match = Project.match(currentUser, j),
+          closed = j.deadline < Project.day() || j.status !== 'active';
+        return <article className="ui-card ui-job" key={j.id}><div className="ui-job-top"><span className="ui-company-logo">{j.companyLogo}</span><div><span className="ui-eyebrow">{j.companyName}</span><h2>{j.title}</h2></div>{student && <button className="ui-save" aria-label={(saved ? 'Unsave ' : 'Save ') + j.title} aria-pressed={!!saved} onClick={() => onSave(j.id)}>{saved ? '★' : '☆'}</button>}</div><div className="ui-pills"><span>{j.mode}</span><span>{j.location}</span><span>{j.duration}</span></div><p>{j.description}</p><div className="ui-skills">{j.skillsRequired.map(s => <span key={s}>{s}</span>)}</div><details><summary>Requirements & fit</summary><p>{j.eligibility}</p>{student && <><p>{match.reason}. This is guidance, not a hiring decision.</p><p><strong>Skills to build:</strong> {match.missing.join(', ') || 'Your listed skills cover this role.'}</p></>}</details><div className="ui-job-bottom"><div><strong>{j.stipend}</strong><small>Apply by {fmtDate(j.deadline)}</small></div>{student ? <Button disabled={applied || closed} onClick={() => onApply(j)}>{applied ? 'Applied ✓' : closed ? 'Closed' : 'View & apply →'}</Button> : currentUser.role === 'admin' ? <Button secondary onClick={() => onToggle(j)}>{j.status === 'active' ? 'Close listing' : 'Reopen listing'}</Button> : <span className="ui-tag">{closed ? 'Closed' : 'Open'}</span>}</div></article>;
+      })}</div></>;
+}
+function CareerGuide({
+  user,
+  onBrowse,
+  onProfile
+}) {
+  const g = Project.guide(user),
+    have = (user.skills || []).map(x => x.toLowerCase());
+  return <><Heading title="Your career guide" action={<Button secondary onClick={onProfile}>Edit education & interests</Button>}>{user.degree} · {user.branch} · Year {user.studyYear} · Graduating {user.graduationYear}</Heading><section className="ui-welcome"><div><span className="ui-eyebrow">A DIRECTION TO EXPLORE</span><h1>{user.interest || Object.keys(Project.paths).find(k => Project.paths[k] === g)}</h1><p>A practical starting point based on your profile. You can explore every role or change your interest at any time.</p><Button onClick={onBrowse}>Find relevant opportunities →</Button></div></section><div className="ui-grid two"><section className="ui-card"><h2>A simple preparation plan</h2><ol className="ui-roadmap">{g.steps.map((x, i) => <li key={x}><b>{i + 1}</b><span>{x}</span></li>)}</ol><a className="ui-link" href={g.resource} target="_blank" rel="noopener noreferrer">Open learning resource ↗</a></section><section className="ui-card"><h2>Build your skill foundation</h2><div className="ui-skill-list">{g.skills.map(s => <div key={s}><strong>{s}</strong><span className="ui-tag">{have.includes(s.toLowerCase()) ? 'In your profile ✓' : 'Next to learn'}</span></div>)}</div><p className="ui-muted">Keep your skills honest. A small project you can explain is a strong place to start.</p></section><section className="ui-card"><h2>Before you apply</h2><ul className="ui-list"><li>Read eligibility and work arrangements.</li><li>Prepare a one-page resume and project links.</li><li>Write a short, role-specific application note.</li><li>Upload your resume in Documents.</li></ul></section><section className="ui-card"><h2>After you apply</h2><p>Track faculty approval and the company offer. Once you start, submit milestone evidence, complete your report, and receive faculty feedback.</p><p className="ui-muted">Only official employer notices determine real eligibility and availability.</p></section></div></>;
+}
+function ProfilePage({
+  user,
+  onSave
+}) {
+  const [form, setForm] = useState({
+    ...user,
+    skillsText: (user.skills || []).join(', ')
+  });
+  return <><Heading title="Your profile">Your education and interests shape your recommendations.</Heading><form className="ui-card ui-form-width" onSubmit={e => {
+      e.preventDefault();
+      onSave(form);
+    }}><div className="ui-grid two"><Field label="Full name"><input required maxLength="80" value={form.fullName} onChange={e => setForm({
+            ...form,
+            fullName: e.target.value
+          })} /></Field><Field label="Email"><input disabled value={form.email} /></Field></div>{user.role === 'student' && <><EducationFields form={form} setForm={setForm} /><div className="ui-grid two"><Field label="Student / registration ID"><input value={form.studentId || ''} onChange={e => setForm({
+              ...form,
+              studentId: e.target.value
+            })} /></Field></div></>}<Field label="Short introduction"><textarea rows="3" value={form.bio || ''} maxLength="500" onChange={e => setForm({
+          ...form,
+          bio: e.target.value
+        })} /></Field><Button>Save profile</Button></form></>;
+}
+function EmployerReferences() {
+  return <section className="ui-section"><Heading title="Real employer references">LPU lists these organisations in its placement information. This does not confirm a current campus drive.</Heading><p className="ui-muted">Sources checked 5 December 2026 · <a className="ui-link" target="_blank" rel="noopener noreferrer" href="https://www.lpu.in/placements.php/">LPU placement information ↗</a></p><div className="ui-grid three">{[['Amazon', 'https://www.amazon.jobs/'], ['Microsoft', 'https://careers.microsoft.com/'], ['TCS', 'https://www.tcs.com/careers/india'], ['Infosys', 'https://www.infosys.com/careers/'], ['Capgemini', 'https://www.capgemini.com/careers/'], ['Cognizant', 'https://careers.cognizant.com/']].map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="ui-card"><h3>{name}</h3><p>Official careers & current openings ↗</p></a>)}</div><div className="ui-grid two"><article className="ui-card"><span className="ui-tag">Graduate role reference</span><h3>Amazon · Software Development Engineer I</h3><p>The referenced listing specifies 2025/2026 graduates with a relevant computing degree, programming knowledge, and foundations in algorithms, data structures, and object-oriented design.</p><a className="ui-link" href="https://www.amazon.jobs/en/jobs/10611128/software-dev-engineer-i-amazon-university-talent-acquisition" target="_blank" rel="noopener noreferrer">Read full employer requirements ↗</a></article><article className="ui-card"><span className="ui-tag">Hiring programme reference</span><h3>TCS · All India NQT</h3><p>The referenced drive covers specified 2024/2025/2026 qualifications, at least 60% across specified academic stages, and no pending backlogs. Additional conditions apply.</p><a className="ui-link" href="https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring" target="_blank" rel="noopener noreferrer">Read full eligibility & availability ↗</a></article></div></section>;
+}
+function UploadDocModal({
+  applications,
+  onClose,
+  onUpload
+}) {
+  const [file, setFile] = useState(null),
+    [type, setType] = useState('resume'),
+    [appId, setAppId] = useState(applications[0]?.id || ''),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false);
+  return <Modal title="Upload a document" onClose={onClose}><form onSubmit={async e => {
+      e.preventDefault();
+      setError('');
+      if (!file || file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024) {
+        setError('Choose a PDF file up to 5 MB.');
+        return;
+      }
+      setBusy(true);
+      try {
+        await onUpload(file, type, appId);
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }}><Field label="Document type"><select value={type} onChange={e => setType(e.target.value)}>{['resume', 'offer_letter', 'noc_agreement', 'progress_report', 'final_report', 'other'].map(x => <option key={x} value={x}>{x.replaceAll('_', ' ')}</option>)}</select></Field><Field label="Related application"><select value={appId} onChange={e => setAppId(e.target.value)}><option value="">General profile document</option>{applications.map(a => <option value={a.id} key={a.id}>{a.roleTitle}</option>)}</select></Field><Field label="PDF file · maximum 5 MB"><input required type="file" accept="application/pdf,.pdf" onChange={e => setFile(e.target.files[0])} /></Field><p className="ui-muted">Stored on this device. Faculty demo accounts can review the uploaded document.</p><p className="ui-error" role="alert">{error}</p><Button disabled={busy}>{busy ? 'Uploading…' : 'Upload document'}</Button></form></Modal>;
+}
+function DocPreviewModal({
+  doc,
+  currentUser,
+  onClose,
+  onVerify
+}) {
+  const [url, setUrl] = useState(''),
+    [error, setError] = useState('');
+  useEffect(() => {
+    let live = true,
+      objectUrl;
+    fileStore('get', doc.id).then(file => {
+      if (!live) return;
+      if (file) {
+        objectUrl = URL.createObjectURL(file);
+        setUrl(objectUrl);
+      } else setError('This is a sample record; no file is attached. Upload your own PDF from Documents.');
+    }).catch(e => setError(e.message));
+    return () => {
+      live = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [doc.id]);
+  return <Modal title={doc.title} onClose={onClose}>{error ? <div className="ui-notice">{error}</div> : url ? <><iframe className="ui-pdf" src={url} title="Document preview" /><a className="ui-button" href={url} download={doc.title}>Download PDF</a></> : <p>Loading document…</p>}{currentUser.role === 'faculty' && doc.status !== 'verified' && <Button onClick={onVerify}>Verify document</Button>}</Modal>;
+}
+function ReportsPage({
+  data,
+  user,
+  selected,
+  onSelect,
+  onReport,
+  onEvaluate,
+  onComplete,
+  onCertificate
+}) {
+  const apps = data.applications.filter(a => user.role !== 'student' || a.studentId === user.id),
+    a = apps.find(a => a.id === selected) || apps[0],
+    [text, setText] = useState('');
+  useEffect(() => setText(a?.finalReport || ''), [a?.id, a?.finalReport]);
+  const evaluation = a && data.evaluations.find(e => e.applicationId === a.id);
+  return <><Heading title="Reports, evaluation & certificate">Complete your milestones, reflect on your work, and receive faculty feedback.</Heading>{!a ? <Empty>Apply for an internship to begin your report and evaluation journey.</Empty> : <><ApplicationPicker apps={apps} selected={a.id} onSelect={onSelect} /><section className="ui-card"><h2>{a.roleTitle}</h2><p>{a.studentName} · Stage {a.currentStage} of 10</p>{a.currentStage < 7 && <div className="ui-notice">The final report opens after all internship milestones are verified (stage 7).</div>}{(a.currentStage >= 7 || a.finalReport) && <Field label="Final internship report"><textarea rows="8" value={text} readOnly={user.role !== 'student' || a.currentStage !== 7} onChange={e => setText(e.target.value)} placeholder="Summarise your responsibilities, deliverables, skills learned, challenges, and outcomes (at least 30 characters)." /></Field>}{user.role === 'student' && a.currentStage === 7 && <Button disabled={text.trim().length < 30} onClick={() => onReport(a, text)}>Submit final report</Button>}{a.currentStage === 8 && <p className="ui-notice">Report submitted. Awaiting faculty evaluation.</p>}{user.role === 'faculty' && a.currentStage === 8 && <Button onClick={() => onEvaluate(a)}>Evaluate student</Button>}</section>{evaluation && <section className="ui-card"><h2>Faculty evaluation · {evaluation.grade}</h2><div className="ui-grid four">{[['Technical', evaluation.techScore], ['Communication', evaluation.commScore], ['Teamwork', evaluation.teamScore], ['Punctuality', evaluation.punctScore]].map(([l, n]) => <div className="ui-stat" key={l}><span>{l}</span><strong>{n}/5</strong></div>)}</div><p>{evaluation.feedback}</p><p className="ui-muted">Reviewed by {evaluation.evaluatedBy} · {fmtDate(evaluation.evaluatedAt)}</p>{user.role === 'faculty' && a.currentStage === 9 && <Button onClick={() => onComplete(a)}>Complete internship & issue sample certificate</Button>}{a.currentStage === 9 && user.role !== 'faculty' && <p>Evaluation saved. Faculty will confirm completion next.</p>}{a.currentStage === 10 && <Button onClick={() => onCertificate(evaluation)}>View / print sample certificate</Button>}</section>}</>}</>;
+}
+function ApplicationPicker({
+  apps,
+  selected,
+  onSelect
+}) {
+  return <Field label="Select application"><select value={selected || ''} onChange={e => onSelect(e.target.value)}>{apps.map(a => <option value={a.id} key={a.id}>{a.studentName} · {a.roleTitle} · Stage {a.currentStage}</option>)}</select></Field>;
+}
+function AdminAnalyticsPage({
+  data,
+  onExportCSV,
+  onPrintReport
+}) {
+  const canvas = useRef(null);
+  useEffect(() => {
+    const chart = new Chart(canvas.current, {
+      type: 'bar',
+      data: {
+        labels: WORKFLOW_STAGES.map(s => 'Stage ' + s.step),
+        datasets: [{
+          label: 'Applications',
+          data: WORKFLOW_STAGES.map(s => data.applications.filter(a => a.currentStage === s.step && a.facultyStatus !== 'rejected').length),
+          backgroundColor: '#367860',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          }
+        }
+      }
+    });
+    return () => chart.destroy();
+  }, [data.applications]);
+  return <><Heading title="Placement analytics" action={<div className="ui-actions"><Button secondary onClick={onExportCSV}>Export applications CSV</Button><Button secondary onClick={onPrintReport}>Print report</Button></div>}>Live totals from the records saved in this project.</Heading><div className="ui-grid four">{[['Students', data.users.filter(u => u.role === 'student').length], ['Companies', data.companies.length], ['Applications', data.applications.length], ['Completed', data.applications.filter(a => a.currentStage === 10).length]].map(([x, n]) => <div className="ui-stat" key={x}><span>{x}</span><strong>{n}</strong></div>)}</div><section className="ui-card"><h2>Applications by workflow stage</h2><div style={{
+        height: 300
+      }}><canvas ref={canvas} aria-label="Applications by stage" role="img" /></div></section><section className="ui-card"><h2>Review status</h2><div className="ui-grid three">{['pending', 'approved', 'rejected'].map(s => <div className="ui-stat" key={s}><span>{s}</span><strong>{data.applications.filter(a => a.facultyStatus === s).length}</strong></div>)}</div></section></>;
+}
+function AboutPage() {
+  return <><Heading title="A complete internship journey">CSE 326 · Group project</Heading><div className="ui-grid two"><section className="ui-card"><h2>How to demonstrate it</h2><ol className="ui-list"><li>Student: create a profile, explore roles, save and apply.</li><li>Faculty: review the application and approve it.</li><li>Administrator: forward the application, then record an offer.</li><li>Student: accept, start, and submit three milestones.</li><li>Faculty: verify the submitted milestones.</li><li>Student: submit the final report.</li><li>Faculty: evaluate, then issue the sample certificate.</li><li>Administrator: review analytics and export records.</li></ol></section><section className="ui-card"><h2>What this project demonstrates</h2><p>Responsive HTML, CSS, JavaScript, React components, form validation, role-based interface flows, local persistence, document storage, filtering, and visual reporting.</p><p>Accounts and files live in this browser. Demo roles can review its student records. This prototype does not send applications to employers or provide a production authentication service.</p><p>Design references: <a className="ui-link" href="https://support.joinhandshake.com/hc/en-us/articles/218693408-Searching-for-Jobs-and-Internships" target="_blank" rel="noopener noreferrer">Handshake discovery</a> and <a className="ui-link" href="https://12twenty.com/experiential-learning" target="_blank" rel="noopener noreferrer">12twenty experiential learning</a>.</p></section></div><TeamFooter /></>;
+}
+function App() {
+  const [data, setData] = useState(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(DB_KEY));
+      if (d?.version === 3 && Array.isArray(d.users)) return Project.upgrade(d);
+    } catch {}
+    return Project.upgrade(Project.init(DEFAULT_DATA));
+  });
+  const [userId, setUserId] = useState(() => sessionStorage.getItem(SESSION_KEY) || ''),
+    [page, setPage] = useState(() => location.hash.slice(1) || 'home'),
+    [selected, setSelected] = useState(''),
+    [modal, setModal] = useState(null),
+    [toast, setToast] = useState(''),
+    [menu, setMenu] = useState(false),
+    [theme, setTheme] = useState(() => localStorage.getItem('cims-theme') || 'light');
+  useEffect(() => {
+    const sync = () => {
+      const p = location.hash.slice(1);
+      if (['home', 'studentDashboard', 'internships', 'applications', 'facultyPortal', 'progressTracker', 'documents', 'evaluations', 'companies', 'adminAnalytics', 'guide', 'profile', 'resume', 'readiness', 'about'].includes(p)) setPage(p);
+    };
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  useEffect(() => {
+    const sync = e => {
+      if (e.key === DB_KEY && e.newValue) {
+        try {
+          const d = JSON.parse(e.newValue);
+          if (d.version === 3) setData(Project.upgrade(d));
+        } catch {}
+      }
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+  const user = data.users.find(u => u.id === userId),
+    apps = user ? data.applications.filter(a => user.role !== 'student' || a.studentId === user.id) : [],
+    active = apps.find(a => a.id === selected) || apps[0];
+  const notify = message => setToast(message),
+    go = p => {
+      setPage(p);
+      setMenu(false);
+      location.hash = p;
+      window.scrollTo(0, 0);
+    };
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('cims-theme', theme);
+  }, [theme]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), 5500);
+    return () => clearTimeout(t);
+  }, [toast]);
+  useEffect(() => {
+    if (!modal) return;
+    const prev = document.activeElement;
+    const timer = setTimeout(() => {
+      const overlay = document.querySelector('.ui-overlay,.fixed.inset-0');
+      if (!overlay) return;
+      if (!overlay.querySelector('[role=dialog]')) {
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', overlay.querySelector('h2,h3')?.textContent || 'Dialog');
+      }
+      const all = overlay.querySelectorAll('button,input,select,textarea,a[href]');
+      all.forEach(el => {
+        if (el.tagName === 'BUTTON' && !el.textContent.trim()) el.setAttribute('aria-label', 'Close dialog');
+      });
+      all[0]?.focus();
+    }, 50);
+    const handle = e => {
+      if (e.key === 'Escape') {
+        setModal(null);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const overlay = document.querySelector('.ui-overlay,.fixed.inset-0'),
+          nodes = overlay && [...overlay.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]')].filter(e => e.getClientRects().length);
+        if (nodes?.length) {
+          const first = nodes[0],
+            last = nodes.at(-1);
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    };
+    document.addEventListener('keydown', handle);
+    const old = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('keydown', handle);
+      document.body.style.overflow = old;
+      prev?.focus();
+    };
+  }, [modal?.type]);
+  function commit(fn, message) {
+    try {
+      const d = structuredClone(data);
+      const result = fn(d);
+      localStorage.setItem(DB_KEY, JSON.stringify(d));
+      setData(d);
+      if (message) notify(message);
+      return {
+        ok: true,
+        result
+      };
+    } catch (e) {
+      notify(e.name === 'QuotaExceededError' ? 'Browser storage is full. Your change was not saved.' : e.message);
+      return {
+        ok: false
+      };
+    }
+  }
+  function login(u) {
+    setUserId(u.id);
+    sessionStorage.setItem(SESSION_KEY, u.id);
+    setSelected('');
+    setModal(null);
+    go('home');
+  }
+  function close() {
+    setModal(null);
+  }
+  function open(type, item) {
+    setModal({
+      type,
+      item
+    });
+  }
+  function act(a, action, payload = {}) {
+    const r = commit(d => {
+      const changed = Project.advance(d, a.id, action, user, payload);
+      d.notifications.unshift({
+        id: Project.uid(),
+        userId: changed.studentId,
+        title: changed.history.at(-1).note,
+        message: changed.roleTitle,
+        type: 'info',
+        isRead: false,
+        createdAt: Project.now()
+      });
+    }, 'Progress saved.');
+    if (r.ok) close();
+    return r.ok;
+  }
+  function verify(id) {
+    commit(d => {
+      if (user.role !== 'faculty') throw Error('Faculty review is required.');
+      const doc = d.documents.find(x => x.id === id);
+      if (!doc) throw Error('Document not found.');
+      doc.status = 'verified';
+      doc.verifiedBy = user.fullName;
+      doc.verifiedAt = Project.now();
+    }, 'Document verified.');
+  }
+  function saveProfile(form) {
+    const r = commit(d => {
+      if (user.role === 'student' && !CVGuide.validGrade(form)) throw Error('Enter a valid academic score and scale.');
+      const u = d.users.find(u => u.id === user.id),
+        skills = form.skillsText.split(',').map(s => s.trim()).filter(Boolean).slice(0, 30);
+      Object.assign(u, {
+        fullName: form.fullName.trim(),
+        degree: form.degree,
+        branch: form.branch,
+        studyYear: form.studyYear,
+        graduationYear: form.graduationYear,
+        interest: form.interest,
+        preferredMode: form.preferredMode,
+        skills,
+        bio: form.bio,
+        studentId: form.studentId,
+        gpa: Number(form.gpa) || 0,
+        cgpa: form.cgpa,
+        gradeScale: form.gradeScale || '10',
+        tenthPercent: form.tenthPercent,
+        twelfthPercent: form.twelfthPercent,
+        backlogs: form.backlogs,
+        institution: form.institution,
+        preferredRole: form.preferredRole,
+        major: form.degree + ' · ' + form.branch,
+        department: Project.guide(form).departments[0]
+      });
+    }, 'Profile saved. Recommendations updated.');
+    return r.ok;
+  }
+  async function register(form) {
+    if (!CVGuide.validGrade(form)) throw Error('Enter a valid academic score.');
+    if (!form.fullName.trim()) throw Error('Enter your name.');
+    const u = {
+      ...form,
+      id: Project.uid(),
+      role: 'student',
+      demo: false,
+      skills: form.skillsText.split(',').map(s => s.trim()).filter(Boolean),
+      saved: [],
+      studentId: '',
+      gpa: 0,
+      avatar: 'avatar.svg',
+      major: form.degree + ' · ' + form.branch,
+      department: Project.guide(form).departments[0],
+      bio: ''
+    };
+    delete u.password;
+    delete u.skillsText;
+    const r = commit(d => d.users.push(u));
+    if (!r.ok) throw Error('Your account could not be saved.');
+    login(u);
+  }
+  const guideModal = modal?.type === 'assistant' && <CampusGuide user={user} active={active} data={data} page={page} go={go} onClose={close} />;
+  const guideButton = <button className="ui-guide-launch" onClick={() => open('assistant')} aria-label="Ask Campus guide"><Icon name="info" className="w-4 h-4" />Ask Campus guide</button>;
+  const demoModal = modal?.type === 'createDemo' && <CreateDemoProfile onClose={close} onCreate={form => {
+    const r = commit(d => Project.createDemo(d, form), 'Demo profile and sample resume created.');
+    if (r.ok) login(r.result);
+  }} />;
+  const accountModal = modal?.type === 'account' && <AccountForm users={data.users} onLogin={login} onRegister={register} onClose={close} />;
+  if (!user) return <><Landing users={data.users} onLogin={login} onAccount={() => open('account')} onCreateDemo={() => open('createDemo')} theme={theme} toggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />{accountModal}{demoModal}{guideModal}{guideButton}{toast && <div className="ui-toast" role="status">{toast}</div>}</>;
+  const nav = [['home', 'Overview', '⌂'], ...(user.role === 'student' ? [['studentDashboard', 'Student dashboard', '▦'], ['internships', 'Opportunities', '◇'], ['guide', 'My career guide', '↗'], ['resume', 'Resume builder', '▧'], ['readiness', 'CV readiness tracker', '◉']] : user.role === 'faculty' ? [['facultyPortal', 'Faculty review queue', '▤'], ['internships', 'Opportunities', '◇']] : [['adminAnalytics', 'Analytics dashboard', '▦'], ['internships', 'Manage opportunities', '◇']]), ['applications', user.role === 'student' ? 'My applications' : 'All applications', '▤'], ['progressTracker', '10-stage tracker', '◷'], ['documents', user.role === 'faculty' ? 'Document verification' : 'Documents', '▱'], ['evaluations', 'Reports & certificates', '✓'], ['companies', 'Companies', '▥'], ['profile', 'My profile', '○'], ['about', 'Project & team', 'ⓘ']];
+  const scoped = {
+    ...data,
+    applications: apps,
+    documents: data.documents.filter(d => user.role !== 'student' || d.studentId === user.id),
+    milestones: data.milestones.filter(m => apps.some(a => a.id === m.applicationId)),
+    evaluations: data.evaluations.filter(e => apps.some(a => a.id === e.applicationId))
+  };
+  const viewTimeline = a => {
+    setSelected(a.id);
+    go('progressTracker');
+  };
+  return <div className="ui-app"><aside className={'ui-sidebar ' + (menu ? 'open' : '')}><a href="#home" className="ui-logo" onClick={() => go('home')}><span>C</span>CIMS</a><span className="ui-sidebar-caption">CAMPUS INTERNSHIP MANAGEMENT</span><nav aria-label="Main navigation">{nav.map(([p, label, icon]) => <button key={p} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}><span>{icon}</span>{label}</button>)}</nav><div className="ui-sidebar-bottom"><button onClick={() => open('tour')}>▷ Guided walkthrough</button><button onClick={() => open('switch')}>⇄ Switch demo account</button><div className="ui-user"><span className="ui-avatar">{user.fullName.slice(0, 1)}</span><div><strong>{user.fullName}</strong><small>{user.role}{user.demo ? ' · demo' : ''}</small></div></div><button onClick={() => {
+          setUserId('');
+          sessionStorage.removeItem(SESSION_KEY);
+          close();
+        }}>Sign out →</button></div></aside>{menu && <button className="ui-mobile-scrim" aria-label="Close navigation" onClick={() => setMenu(false)} />}
+ <div className="ui-main"><header className="ui-topbar"><div className="ui-actions"><button className="ui-menu" aria-label="Open navigation" onClick={() => setMenu(!menu)}>☰</button><span>Workspace <span className="ui-muted">/ {nav.find(n => n[0] === page)?.[1]}</span></span></div><div className="ui-actions"><span className="ui-demo-tag">Local project demo</span><button className="ui-icon-button" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀' : '☾'}</button><button className="ui-icon-button" aria-label="Notifications" onClick={() => open('notifications')}>♧ <small>{data.notifications.filter(n => n.userId === user.id && !n.isRead).length}</small></button></div></header><main id="main" className="ui-content">
+ {page === 'home' && <HomePage data={data} currentUser={user} go={go} />}
+ {page === 'studentDashboard' && <StudentDashboard data={scoped} currentUser={user} onApplyBrowse={() => go('internships')} onViewTracker={() => go('progressTracker')} onViewDocs={() => go('documents')} onViewReport={() => go('evaluations')} onSelectMilestone={m => open('milestone', m)} />}
+ {page === 'internships' && <InternshipsPage data={data} currentUser={user} onApply={j => open('checklist', j)} onReference={r => open('realChecklist', r)} onAddInternship={() => open('internship')} onSave={id => commit(d => {
+          const u = d.users.find(x => x.id === user.id);
+          u.saved = u.saved?.includes(id) ? u.saved.filter(x => x !== id) : [...(u.saved || []), id];
+        })} onToggle={j => commit(d => {
+          if (user.role !== 'admin') throw Error('Administrator only.');
+          d.internships.find(x => x.id === j.id).status = j.status === 'active' ? 'closed' : 'active';
+        }, 'Listing updated.')} />}
+ {page === 'applications' && <ApplicationsPage data={scoped} currentUser={user} onViewTimeline={viewTimeline} onReview={a => open('review', a)} onViewCertificate={e => {
+          if (apps.find(a => a.id === e.applicationId)?.currentStage === 10) open('certificate', e);else notify('Faculty must confirm completion before issuing a certificate.');
+        }} />}
+ {page === 'facultyPortal' && <ConnectedFacultyQueue data={data} user={user} onReview={a => open('review', a)} onRefer={a => act(a, 'forward')} onTimeline={viewTimeline} onVerifyDoc={d => verify(d.id)} onEvaluate={a => {
+          setSelected(a.id);
+          go('evaluations');
+        }} />}
+ {page === 'progressTracker' && <><Heading title="Every stage, clearly tracked">Select an application to see its next action, history, and milestones.</Heading>{active && <><ApplicationPicker apps={apps} selected={active.id} onSelect={setSelected} /><section className="ui-card"><span className="ui-eyebrow">NEXT ACTION · STAGE {active.currentStage}</span><h2>{active.facultyStatus === 'rejected' ? 'Application returned' : WORKFLOW_STAGES.find(s => s.step === active.currentStage)?.title}</h2>{active.facultyStatus === 'rejected' ? <p>{active.facultyComment}</p> : <><p>{{
+                    2: 'Faculty reviews the student application.',
+                    3: 'Faculty or administrator records the referral to the company.',
+                    4: 'Administrator records the company’s offer.',
+                    5: active.companyOfferStatus === 'accepted' ? 'Offer accepted. Start the internship to unlock milestones.' : 'Student reviews and accepts the offer.',
+                    6: 'Student submits each milestone. Faculty verifies the evidence.',
+                    7: 'Student submits the final report.',
+                    8: 'Faculty evaluates the submitted report.',
+                    9: 'Faculty confirms completion and issues the sample certificate.',
+                    10: 'Completed. Your evaluation and sample certificate are available.'
+                  }[active.currentStage]}</p><div className="ui-actions">{user.role === 'faculty' && active.currentStage === 2 && <Button onClick={() => open('review', active)}>Review application</Button>}{(user.role === 'admin' || user.role === 'faculty') && active.currentStage === 3 && <Button onClick={() => act(active, 'forward')}>Record company referral</Button>}{user.role === 'admin' && active.currentStage === 4 && <Button onClick={() => act(active, 'offer')}>Record offer</Button>}{user.role === 'student' && active.currentStage === 5 && <Button onClick={() => act(active, active.companyOfferStatus === 'accepted' ? 'start' : 'accept')}>{active.companyOfferStatus === 'accepted' ? 'Start internship' : 'Accept offer'}</Button>}{active.currentStage >= 7 && <Button onClick={() => go('evaluations')}>Open report & evaluation</Button>}</div></>}</section></>}<ProgressTrackerPage data={{
+            ...scoped,
+            applications: active ? [active] : []
+          }} currentUser={user} onOpenMilestoneSubmit={m => open('milestone', m)} onVerifyMilestone={id => commit(d => Project.verifyMilestone(d, id, user), 'Milestone verified.')} onGoToReport={() => document.querySelector('.ui-content > .space-y-8 > div:last-child')?.scrollIntoView({
+            behavior: 'smooth'
+          })} />{active && <details className="ui-card"><summary>Application activity history</summary><ul className="ui-history">{(active.history || []).map((h, i) => <li key={i}><span>Stage {h.stage} · {fmtDate(h.date)}</span><strong>{h.note}</strong></li>)}</ul></details>}</>}
+ {page === 'documents' && <DocumentsPage data={scoped} currentUser={user} onUploadClick={() => open('upload')} onPreviewDoc={d => open('document', d)} onVerifyDoc={verify} />}
+ {page === 'evaluations' && <ReportsPage data={scoped} user={user} selected={selected} onSelect={setSelected} onReport={(a, text) => act(a, 'report', {
+          text
+        })} onEvaluate={a => open('evaluate', a)} onComplete={a => act(a, 'complete')} onCertificate={e => open('certificate', e)} />}
+ {page === 'companies' && <><EmployerDirectory /><div className="ui-notice">Practice partners below are fictional. Official employer references appear after the directory.</div><CompaniesPage data={{
+            ...data,
+            companies: data.companies.map(c => ({
+              ...c,
+              activeRolesCount: data.internships.filter(j => j.companyId === c.id && j.status === 'active').length
+            }))
+          }} currentUser={user} onAddCompany={() => open('company')} onPostRole={() => open('internship')} /><RealOpportunities user={user} onPractice={r => open('realChecklist', r)} /></>}
+ {page === 'guide' && <CareerGuide user={user} onBrowse={() => go('internships')} onProfile={() => go('profile')} />}
+ {page === 'readiness' && user.role === 'student' && <CVTracker user={user} data={data} />}
+ {page === 'resume' && user.role === 'student' && <ResumeBuilder key={user.id} user={user} onSave={resume => commit(d => {
+          d.users.find(u => u.id === user.id).resume = resume;
+        }, 'Resume saved to your profile.').ok} />}
+ {page === 'profile' && <ProfilePage key={user.id} user={user} onSave={saveProfile} />}
+ {page === 'about' && <AboutPage />}
+ {page === 'adminAnalytics' && <AdminAnalyticsPage data={data} onExportCSV={() => {
+          const rows = [['Application', 'Student', 'Role', 'Company', 'Stage', 'Faculty status'], ...data.applications.map(a => [a.id, a.studentName, a.roleTitle, a.companyName, a.currentStage, a.facultyStatus])];
+          const csv = rows.map(r => r.map(v => '"' + String(v).replace(/^[=+@-]/, "'$&").replaceAll('"', '""') + '"').join(',')).join('\r\n');
+          const url = URL.createObjectURL(new Blob(['\ufeff' + csv], {
+            type: 'text/csv;charset=utf-8;'
+          }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cims-applications.csv';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }} onPrintReport={() => window.print()} />}
+ </main><div className="ui-bottom-note">CIMS · CSE 326 group project <span>Discover. Apply. Track. Grow.</span></div></div>
+ {demoModal}{guideModal}{guideButton}
+ {modal?.type === 'reportReady' && <Modal title="Application submitted · CV report" onClose={close}><ReadinessReport report={modal.item} /><Button onClick={() => {
+        close();
+        go('readiness');
+      }}>Open my CV tracker</Button></Modal>}
+ {modal?.type === 'checklist' && <RequirementChecklist job={modal.item} user={user} onClose={close} onContinue={rows => open('apply', {
+      ...modal.item,
+      requirementChecks: rows
+    })} />}
+ {modal?.type === 'realChecklist' && <RequirementChecklist job={modal.item} user={user} external onClose={close} />}
+ {modal?.type === 'apply' && <ReadyApplyModal internship={modal.item} currentUser={user} onClose={close} onSubmit={({
+      coverNote,
+      academic
+    }) => {
+      const r = commit(d => {
+        if (!CVGuide.validGrade(academic)) throw Error('Enter a valid academic score.');
+        const person = d.users.find(u => u.id === user.id);
+        Object.assign(person, {
+          cgpa: academic.cgpa,
+          gradeScale: academic.gradeScale || '10',
+          institution: academic.institution,
+          backlogs: academic.backlogs,
+          tenthPercent: academic.tenthPercent,
+          twelfthPercent: academic.twelfthPercent
+        });
+        const a = Project.apply(d, person, modal.item, coverNote);
+        a.academicSnapshot = {
+          degree: person.degree,
+          branch: person.branch,
+          graduationYear: person.graduationYear,
+          cgpa: person.cgpa,
+          gradeScale: person.gradeScale,
+          backlogs: person.backlogs,
+          tenthPercent: person.tenthPercent,
+          twelfthPercent: person.twelfthPercent
+        };
+        a.readinessReport = CVGuide.analyse(person, modal.item);
+        a.requirementChecks = modal.item.requirementChecks || [];
+        a.resumeSnapshot = user.resume?.updatedAt ? structuredClone(user.resume) : null;
+        d.users.filter(u => u.role === 'faculty').forEach(u => d.notifications.unshift({
+          id: Project.uid(),
+          userId: u.id,
+          title: 'New application to review',
+          message: user.fullName + ' · ' + a.roleTitle,
+          type: 'info',
+          isRead: false,
+          createdAt: Project.now()
+        }));
+        return a;
+      }, 'Application submitted. Track it under My applications.');
+      if (r.ok) {
+        setSelected(r.result.id);
+        go('applications');
+        open('reportReady', r.result.readinessReport);
+      }
+    }} />}
+ {modal?.type === 'review' && <ConnectedReview application={modal.item} onApproveRefer={comment => {
+      const r = commit(d => {
+        Project.advance(d, modal.item.id, 'approve', user, {
+          comment
+        });
+        const a = Project.advance(d, modal.item.id, 'forward', user);
+        d.notifications.unshift({
+          id: Project.uid(),
+          userId: a.studentId,
+          title: 'Faculty approved and referred your application',
+          message: a.roleTitle,
+          type: 'success',
+          isRead: false,
+          createdAt: Project.now()
+        });
+      }, 'Approved and referred. The student tracker is updated.');
+      if (r.ok) close();
+    }} onClose={close} onApprove={comment => act(modal.item, 'approve', {
+      comment
+    })} onReject={comment => act(modal.item, 'reject', {
+      comment
+    })} />}
+ {modal?.type === 'milestone' && <MilestoneModal milestone={modal.item} currentUser={user} onClose={close} onSubmit={notes => {
+      const r = commit(d => {
+        const m = d.milestones.find(m => m.id === modal.item.id),
+          a = d.applications.find(a => a.id === m.applicationId);
+        if (user.role !== 'student' || a.studentId !== user.id || a.currentStage !== 6 || m.status === 'verified') throw Error('This milestone cannot be edited.');
+        if (notes.trim().length < 10) throw Error('Add at least 10 characters describing your work.');
+        m.submissionNotes = notes.trim();
+        m.status = 'submitted';
+      }, 'Milestone submitted for faculty review.');
+      if (r.ok) close();
+    }} onVerify={feedback => {
+      const r = commit(d => Project.verifyMilestone(d, modal.item.id, user, feedback), 'Milestone verified.');
+      if (r.ok) close();
+    }} />}
+ {modal?.type === 'evaluate' && <EvaluationModal application={modal.item} currentUser={user} onClose={close} onSubmitEvaluation={form => {
+      const r = commit(d => {
+        if (!form.feedback.trim()) throw Error('Add evaluation feedback before saving.');
+        Project.advance(d, modal.item.id, 'evaluate', user);
+        d.evaluations.push({
+          ...form,
+          id: Project.uid(),
+          applicationId: modal.item.id,
+          studentId: modal.item.studentId,
+          studentName: modal.item.studentName,
+          roleTitle: modal.item.roleTitle,
+          companyName: modal.item.companyName,
+          evaluatedBy: user.fullName,
+          evaluatedAt: Project.now(),
+          certificateNumber: 'CIMS-DEMO-' + Project.uid().slice(0, 8).toUpperCase()
+        });
+      }, 'Evaluation saved. Confirm completion to issue the certificate.');
+      if (r.ok) close();
+    }} />}
+ {modal?.type === 'certificate' && <CertificateModal evaluation={modal.item} onClose={close} />}
+ {modal?.type === 'upload' && <UploadDocModal applications={apps} onClose={close} onUpload={async (file, docType, applicationId) => {
+      if (user.role !== 'student') throw Error('Only students can upload.');
+      const id = Project.uid();
+      await fileStore('put', id, file);
+      const r = commit(d => d.documents.unshift({
+        id,
+        title: file.name,
+        docType,
+        applicationId,
+        studentId: user.id,
+        status: 'pending',
+        uploadedAt: Project.now(),
+        size: (file.size / 1024).toFixed(1) + ' KB'
+      }), 'Document saved.');
+      if (r.ok) close();else {
+        await fileStore('delete', id);
+        throw Error('Document metadata could not be saved.');
+      }
+    }} />}
+ {modal?.type === 'document' && <DocPreviewModal doc={data.documents.find(d => d.id === modal.item.id)} currentUser={user} onClose={close} onVerify={() => {
+      verify(modal.item.id);
+      close();
+    }} />}
+ {modal?.type === 'company' && <AddCompanyModal onClose={close} onSubmit={form => {
+      const r = commit(d => {
+        if (user.role !== 'admin') throw Error('Administrator only.');
+        if (!form.name.trim()) throw Error('Enter a company name.');
+        d.companies.push({
+          ...form,
+          id: Project.uid(),
+          demo: true,
+          activeRolesCount: 0
+        });
+      }, 'Practice company added.');
+      if (r.ok) close();
+    }} />}
+ {modal?.type === 'internship' && <AddInternshipModal companies={data.companies} onClose={close} onSubmit={form => {
+      const r = commit(d => {
+        if (user.role !== 'admin') throw Error('Administrator only.');
+        if (!form.title.trim() || !form.description.trim() || !form.deadline || form.deadline < Project.day()) throw Error('Enter a title, description, and a current or future deadline.');
+        const c = d.companies.find(c => c.id === form.companyId);
+        if (!c) throw Error('Select a company.');
+        d.internships.unshift({
+          ...form,
+          id: Project.uid(),
+          companyName: c.name,
+          companyLogo: c.logo,
+          status: 'active',
+          demo: true,
+          openings: 3
+        });
+      }, 'Internship published.');
+      if (r.ok) close();
+    }} />}
+ {modal?.type === 'switch' && <Modal title="Switch demo account" onClose={close}><p className="ui-muted">Saved applications and progress stay in this browser. Personal accounts require sign-in.</p><Button secondary onClick={() => open('createDemo')}>+ Create demo profile</Button><div className="ui-grid two">{data.users.filter(u => u.demo).map(u => <button className="ui-card ui-account" key={u.id} onClick={() => login(u)}><span className="ui-eyebrow">{u.role}</span><h3>{u.fullName}</h3><p>{u.role === 'student' ? u.degree : 'Review workspace'}</p></button>)}</div></Modal>}
+ {modal?.type === 'notifications' && <Modal title="Notifications" onClose={close}>{data.notifications.filter(n => n.userId === user.id).length ? data.notifications.filter(n => n.userId === user.id).map(n => <article key={n.id} className="ui-card"><h3>{n.title}</h3><p>{n.message}</p><small>{fmtDate(n.createdAt)}</small>{!n.isRead && <Button secondary onClick={() => commit(d => {
+          d.notifications.find(x => x.id === n.id).isRead = true;
+        })}>Mark as read</Button>}</article>) : <Empty>No notifications yet. Updates to your applications will appear here.</Empty>}</Modal>}
+ {modal?.type === 'tour' && <DemoTourModal onClose={close} onJumpStep={n => {
+      const routes = {
+        1: 'internships',
+        2: 'applications',
+        3: 'facultyPortal',
+        4: 'progressTracker',
+        5: 'progressTracker',
+        6: 'evaluations',
+        7: 'evaluations',
+        8: 'adminAnalytics'
+      };
+      const needed = n === 3 || n === 7 ? 'faculty' : n === 4 || n === 8 ? 'admin' : 'student';
+      const demo = data.users.find(u => u.demo && u.role === needed);
+      login(demo);
+      go(routes[n] || 'home');
+    }} />}
+ {toast && <div className="ui-toast" role="status">{toast}</div>}
+ </div>;
+}
+function EvaluationModal({
+  application,
+  onClose,
+  onSubmitEvaluation
+}) {
+  const [form, setForm] = useState({
+    techScore: 3,
+    commScore: 3,
+    teamScore: 3,
+    punctScore: 3,
+    grade: 'B',
+    feedback: ''
+  });
+  return <Modal title={'Evaluate · ' + application.studentName} onClose={onClose}><p>{application.roleTitle} · {application.companyName}</p><form onSubmit={e => {
+      e.preventDefault();
+      onSubmitEvaluation(form);
+    }}><div className="ui-grid two">{[['techScore', 'Technical / role skills'], ['commScore', 'Communication'], ['teamScore', 'Teamwork'], ['punctScore', 'Punctuality']].map(([key, label]) => <Field key={key} label={label + ' (1–5)'}><select value={form[key]} onChange={e => setForm({
+            ...form,
+            [key]: Number(e.target.value)
+          })}>{[1, 2, 3, 4, 5].map(n => <option value={n} key={n}>{n} — {['Needs support', 'Developing', 'Competent', 'Proficient', 'Exceptional'][n - 1]}</option>)}</select></Field>)}</div><Field label="Final grade"><select value={form.grade} onChange={e => setForm({
+          ...form,
+          grade: e.target.value
+        })}>{['A+', 'A', 'A-', 'B+', 'B', 'C', 'D'].map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Faculty feedback"><textarea required rows="4" value={form.feedback} onChange={e => setForm({
+          ...form,
+          feedback: e.target.value
+        })} /></Field><div className="ui-actions"><Button disabled={!form.feedback.trim()}>Save evaluation</Button><Button secondary type="button" onClick={onClose}>Cancel</Button></div></form></Modal>;
+}
+function DemoTourModal({
+  onClose,
+  onJumpStep
+}) {
+  const steps = [['Discover & prepare', 'Student', 'Explore opportunities and build an education-based profile.'], ['Apply & track', 'Student', 'Submit a short note and follow the 10-stage tracker.'], ['Review applications', 'Faculty', 'Approve or reject with feedback.'], ['Record referral & offer', 'Administrator', 'Record the company referral, then its offer.'], ['Start & submit milestones', 'Student', 'Accept the offer, start, and submit deliverables for faculty verification.'], ['Submit the final report', 'Student', 'After every milestone is verified, submit your reflection.'], ['Evaluate & complete', 'Faculty', 'Review the report, save a grade, then issue a sample certificate.'], ['Review analytics', 'Administrator', 'Explore actual totals and export application records.']];
+  return <Modal title="Guided project walkthrough" onClose={onClose}><p>Choose a step to open the relevant demo account and page. The tracker tells you which earlier actions are still required.</p><div className="ui-grid two">{steps.map(([title, role, desc], i) => <button className="ui-card ui-account" key={title} onClick={() => onJumpStep(i + 1)}><span className="ui-eyebrow">{i + 1} · {role}</span><h3>{title}</h3><p>{desc}</p><span className="ui-link">Open this step →</span></button>)}</div></Modal>;
+}
+function CampusGuide({
+  user,
+  active,
+  data,
+  page,
+  go,
+  onClose
+}) {
+  const [question, setQuestion] = useState(''),
+    [messages, setMessages] = useState([{
+      from: 'guide',
+      text: user ? `Hi ${user.fullName.replace(/^(Dr\.|Dean)\s+/, '').split(' ')[0]}! I can explain this page, help fill your profile, and guide your next internship step.` : 'Welcome! Start with a demo account, or create a student profile with your education and interests.'
+    }]);
+  const list = useRef(null);
+  useEffect(() => {
+    list.current?.scrollTo({
+      top: list.current.scrollHeight,
+      behavior: 'smooth'
+    });
+  }, [messages]);
+  function answer(raw) {
+    const q = raw.toLowerCase();
+    let text = '',
+      target = '',
+      label = '';
+    if (/score|readiness|cgpa|cv|select.*chance/.test(q)) {
+      text = 'CV readiness tracker shows skill coverage, resume completeness, and education completeness. It is a local preparation checklist, not a hiring prediction. Save your built resume and academic details, choose a role, and review the gaps. Each practice application saves its own report.';
+      target = 'readiness';
+      label = 'Open CV readiness tracker';
+    } else if (/profile|education|degree|fill|signup|register|account/.test(q)) {
+      text = 'Create a student account, then enter your degree, branch, year of study, graduation year, career interest, work mode, and skills. Leave career interest on “Suggest from my education” if you are unsure. Use commas between skills. Save your profile to refresh recommendations.';
+      target = 'profile';
+      label = 'Open my profile';
+    } else if (/build.*resume|resume.*build|create.*resume/.test(q)) {
+      text = 'Open Resume builder. Edit your education, skills, projects, and activities, then Save resume to profile. Use Preview / save PDF to print it. Your saved resume is attached as a fixed snapshot to each new practice application.';
+      target = 'resume';
+      label = 'Open resume builder';
+    } else if (/resume|document|upload|pdf|file/.test(q)) {
+      text = 'Open Documents → Upload New Document. Choose the document type and related application, then select a PDF up to 5 MB. Your file stays in this browser and can be previewed, downloaded, and verified by the faculty demo account. Sample records do not contain actual files.';
+      target = 'documents';
+      label = 'Open documents';
+    } else if (/company|companies|real|eligib|requirement|lpu/.test(q)) {
+      text = 'Companies contains official careers links for Amazon, Microsoft, TCS, Infosys, Capgemini, and Cognizant, plus sourced role requirements. LPU lists these recruiters historically; this does not promise a current drive. The internships you apply to inside this project are practice listings.';
+      target = 'companies';
+      label = 'Explore employer references';
+    } else if (/recommend|skill|career|learn|guide|suitable|suggest/.test(q)) {
+      const g = user && Project.guide(user);
+      text = g ? `Your preparation plan:\n${g.steps.map((x, i) => `${i + 1}. ${x}`).join('\n')}\nFocus skills: ${g.skills.join(', ')}. Change your education or career interest to explore another direction.` : 'Create your education profile first so I can suggest a preparation plan.';
+      target = 'guide';
+      label = 'Open my career guide';
+    } else if (/apply|application note|cover/.test(q) && !/next|status/.test(q)) {
+      text = 'Open Opportunities and filter by department, work mode, or duration. Read “Requirements & fit”, then choose “View & apply”. Write 2–3 sentences about your relevant skills, a project you have built, and what you want to learn. Check your profile and submit. The application will appear at stage 2 in My applications.';
+      target = 'internships';
+      label = 'Browse opportunities';
+    } else if (/report|certificate|evaluat|grade/.test(q)) {
+      text = 'After all three milestones are verified, stage 7 unlocks the final report. Describe your responsibilities, work completed, skills learned, and outcomes. Faculty saves an evaluation at stage 9, then separately confirms completion at stage 10. You can then view or print the sample certificate.';
+      target = 'evaluations';
+      label = 'Open reports & certificates';
+    } else if (/dark|theme/.test(q)) {
+      text = 'Use the sun or moon button in the top bar to switch between light and dark mode. Your choice is saved in this browser.';
+    } else if (/team|project|member|credit/.test(q)) {
+      text = 'CSE 326 group project: Bikram Jit Singh — UI/UX & HTML; Takshak Sharma — CSS; Harsh Srivastava — JavaScript. The project includes discovery, applications, ten-stage tracking, documents, faculty review, and analytics.';
+      target = 'about';
+      label = 'View project & team';
+    } else if (/page|here/.test(q)) {
+      const tips = {
+        internships: 'Search by role, company, or skill. Use For me for relevant careers and Saved for shortlisted roles. Open Requirements & fit before applying.',
+        profile: 'Fill your education and skills, then Save profile. Your recommendations update immediately.',
+        documents: 'Upload your PDF, choose its type, and connect it to the correct application.',
+        applications: 'Use the status filters and View Timeline to open the exact application.',
+        adminAnalytics: 'These charts count saved records. Export applications CSV downloads the current table.'
+      };
+      text = tips[page] || 'Use the sidebar to open a workspace. Ask “What is my next step?” for guidance based on your selected application.';
+    } else if (/next|status|track|milestone|start|offer|approve|help|hi|hello/.test(q)) {
+      if (!user) {
+        text = 'Try a student demo on the welcome page, or use Sign in / Create account. A student profile unlocks recommendations and applications.';
+      } else if (!active) {
+        text = user.role === 'student' ? 'You have no applications yet. Start by checking your education profile, browse opportunities, and submit your first application.' : 'There are no applications to review yet. Use a student demo to submit one.';
+        target = 'internships';
+        label = 'Explore opportunities';
+      } else {
+        const stage = active.currentStage;
+        const step = {
+          2: ['faculty', 'Review the application and approve or reject it with feedback.'],
+          3: ['faculty', 'Record the company referral. The administrator can also record it.'],
+          4: ['admin', 'Record the company offer.'],
+          5: ['student', active.companyOfferStatus === 'accepted' ? 'Start the internship.' : 'Accept the offer, then start the internship.'],
+          6: ['student', 'Submit each milestone with a short description of your deliverables. Faculty must verify each one.'],
+          7: ['student', 'Submit your final internship report.'],
+          8: ['faculty', 'Read the final report and save an evaluation.'],
+          9: ['faculty', 'Confirm completion and issue the sample certificate.'],
+          10: ['student', 'View your evaluation and print your sample certificate.']
+        }[stage];
+        text = active.facultyStatus === 'rejected' ? `This application was rejected. Feedback: ${active.facultyComment}. Explore another opportunity or strengthen the required skills.` : `${active.roleTitle}: stage ${stage} of 10.\n${step[1]}\n${user.role === step[0] ? 'You can take the next step in this account.' : `This step belongs to the ${step[0]} account. Use “Switch demo account” to demonstrate that role.`}`;
+        target = stage >= 7 ? 'evaluations' : 'progressTracker';
+        label = 'Open my next step';
+      }
+    } else {
+      text = 'I can help with your profile, choosing internships, applications, documents, milestones, reports, or the next tracking step. Try “How do I fill my education?” or “What is my next step?”';
+    }
+    setMessages(m => [...m, {
+      from: 'you',
+      text: raw
+    }, {
+      from: 'guide',
+      text,
+      target,
+      label
+    }].slice(-24));
+    setQuestion('');
+  }
+  return <Modal title="Campus guide" onClose={onClose}><p className="ui-muted">Free offline assistant · Uses your project progress and prepared guidance; not a generative AI service.</p><div className="ui-chat" role="log" aria-live="polite" ref={list}>{messages.map((m, i) => <div className={'ui-chat-message ' + m.from} key={i}><small>{m.from === 'you' ? 'You' : 'Campus guide'}</small><p>{m.text}</p>{m.target && user && <Button secondary onClick={() => {
+          onClose();
+          go(m.target);
+        }}>{m.label}</Button>}</div>)}</div><div className="ui-chat-prompts">{['What is my next step?', 'Help me fill my profile', 'How do I apply?', 'How do I upload my resume?'].map(q => <button key={q} onClick={() => answer(q)}>{q}</button>)}</div><form className="ui-actions" onSubmit={e => {
+      e.preventDefault();
+      if (question.trim()) answer(question.trim());
+    }}><input className="ui-chat-input" aria-label="Ask Campus guide" placeholder="Ask about your next step…" maxLength="500" value={question} onChange={e => setQuestion(e.target.value)} /><Button disabled={!question.trim()}>Send</Button></form></Modal>;
+}
+const REAL_EMPLOYERS = [['Amazon', 'amazon.ico', 'https://www.amazon.jobs/'], ['Microsoft', 'microsoft.ico', 'https://careers.microsoft.com/'], ['TCS', 'tcs.ico', 'https://www.tcs.com/careers/india'], ['Infosys', 'infosys.webp', 'https://www.infosys.com/careers/'], ['Capgemini', 'capgemini.svg', 'https://www.capgemini.com/careers/'], ['Cognizant', 'cognizant.png', 'https://careers.cognizant.com/']];
+const REAL_ROLES = [{
+  id: 'amazon-sde',
+  company: 'Amazon',
+  title: 'Software Development Engineer I',
+  kind: 'Graduate job',
+  status: 'Check current availability',
+  source: 'https://www.amazon.jobs/en/jobs/10611128/software-dev-engineer-i-amazon-university-talent-acquisition',
+  description: 'Build software and distributed systems. This listing is for 2025 and 2026 graduates.',
+  requirements: ['Bachelor’s degree or above in computer science, computer engineering, or a related field.', 'Knowledge of object-oriented design, algorithms, data structures, problem solving, and complexity analysis.', 'Knowledge of a programming language such as C/C++, Python, Java, or Perl.'],
+  preferred: 'Technical internship experience and distributed systems or relational database experience are preferred, not mandatory.',
+  route: 'Review the employer listing and apply through Amazon’s candidate portal.'
+}, {
+  id: 'tcs-nqt',
+  company: 'TCS',
+  title: 'All India NQT · Prime & Digital',
+  kind: 'Graduate hiring drive',
+  status: 'Registration closed',
+  source: 'https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring',
+  description: 'Published 2024–2026 batch hiring drive. Registration is closed; use this as a preparation reference.',
+  requirements: ['Specified B.Tech/B.E, M.Tech/M.E, MCA, or M.Sc/MS qualifications; batches 2024, 2025, or 2026.', 'At least 60% or equivalent CGPA at every academic stage specified by TCS.', 'No pending backlogs at selection; complete the course within its stipulated duration.', 'Declared education gaps must total no more than 24 months. Further conditions apply.'],
+  route: 'Read the complete eligibility notice and watch the official careers page for a new drive.'
+}, {
+  id: 'infosys-winter',
+  company: 'Infosys',
+  title: 'Winternship',
+  kind: 'Engineering internship',
+  status: 'Placement-office route',
+  source: 'https://www.infosys.com/careers/internships.html',
+  description: 'A 76-day programme for selected engineering students in India, with training and project experience.',
+  requirements: ['Engineering students from computer science or IT disciplines.', 'Selection is limited; participation is not guaranteed by meeting the discipline requirement.', 'Contact your institute’s placement office for participation and selection details.'],
+  route: 'Ask your placement office about access. The public page does not list a universal GPA cutoff or an open application deadline.'
+}, {
+  id: 'infosys-summer',
+  company: 'Infosys',
+  title: 'Summer Internship',
+  kind: 'Management internship',
+  status: 'Partner-school route',
+  source: 'https://www.infosys.com/careers/internships.html',
+  description: 'An eight-week programme involving live assignments, mentoring, and evaluation.',
+  requirements: ['Management graduates from selected partner business schools in India.', 'Institution participation and selection must be confirmed with the placement office.'],
+  route: 'Check with your institute’s placement office. This is not an unrestricted application for every student.'
+}];
+function EmployerLogo({
+  name
+}) {
+  const entry = REAL_EMPLOYERS.find(e => e[0] === name),
+    [failed, setFailed] = useState(false);
+  return <span className="employer-logo">{entry?.[1] && !failed ? <img src={'assets/' + entry[1]} alt={name + ' logo'} onError={() => setFailed(true)} /> : <strong>{name}</strong>}</span>;
+}
+function RealOpportunities({
+  user,
+  onPractice
+}) {
+  const [filter, setFilter] = useState('CSE / IT');
+  return <section className="ui-section"><Heading title="Real employers & published requirements">Read the official criteria before applying. Verified 6 December 2026; availability can change.</Heading><LPURecruiterNote /><div className="ui-tabs">{['CSE / IT', 'All', 'Internships', 'Graduate jobs'].map(x => <button key={x} aria-pressed={filter === x} onClick={() => setFilter(x)}>{x}</button>)}</div><div className="ui-grid two">{REAL_ROLES.filter(r => filter === 'All' || (filter === 'CSE / IT' ? r.id !== 'infosys-summer' : filter === 'Internships' ? r.kind.includes('internship') : !r.kind.includes('internship'))).map(r => <article className="ui-card" key={r.id}><div className="ui-job-top"><EmployerLogo name={r.company} /><div><span className="ui-eyebrow">{r.company} · {r.kind}</span><h2>{r.title}</h2></div></div><span className="ui-tag">{r.status}</span><p>{r.description}</p><h3>Published requirements</h3><ul className="ui-list">{r.requirements.map(x => <li key={x}>{x}</li>)}</ul>{r.preferred && <p>{r.preferred}</p>}<p className="ui-notice">{r.route}</p><div className="ui-actions"><Button onClick={() => onPractice(r)}>{r.status === 'Registration closed' ? 'View closed-drive requirements' : 'View requirements & apply'}</Button>{user?.role === 'student' && <Button secondary onClick={() => onPractice(r)}>Check my CV readiness</Button>}</div></article>)}</div><p className="ui-muted">These are sourced employer references. No partnership, interview, or selection is implied. Official applications and their status remain on the employer’s website.</p></section>;
+}
+function EmployerDirectory() {
+  return <><Heading title="Employer directory">Explore official career pages and published requirements.</Heading><div className="ui-grid three">{REAL_EMPLOYERS.map(([name,, url]) => <a className="ui-card employer-card" key={name} href={url} target="_blank" rel="noopener noreferrer"><EmployerLogo name={name} /><h3>{name}</h3><p>Official careers & opportunities ↗</p></a>)}</div></>;
+}
+function ResumePaper({
+  resume,
+  printable = false
+}) {
+  return <article id={printable ? "printable-area" : undefined} className="resume-paper"><h1>{resume.fullName}</h1><p>{[resume.email, resume.phone, resume.location].filter(Boolean).join(' · ')}</p>{resume.links && <p>{resume.links}</p>}{[['Profile', resume.summary], ['Education', resume.education], ['Skills', resume.skills], ['Projects', resume.projects], ['Experience / activities', resume.experience], ['Achievements / certifications', resume.achievements]].map(([title, value]) => value?.trim() && <section key={title}><h2>{title}</h2><p>{value}</p></section>)}</article>;
+}
+function ResumeBuilder({
+  user,
+  onSave
+}) {
+  const [form, setForm] = useState(() => structuredClone(user.resume || Project.resumeTemplate(user))),
+    [preview, setPreview] = useState(false),
+    [saved, setSaved] = useState(false);
+  const update = (k, v) => {
+    setForm({
+      ...form,
+      [k]: v
+    });
+    setSaved(false);
+  };
+  return <><Heading title="Build your resume" action={<Button secondary onClick={() => setPreview(true)}>Preview / save PDF</Button>}>Start from your profile, edit every section, and save a copy to attach to applications.</Heading>{user.demo && <p className="ui-notice">This demo resume contains fictional sample projects. Replace them with your own work before using it outside this project.</p>}<div className="ui-grid two resume-layout"><form className="ui-card" onSubmit={e => {
+        e.preventDefault();
+        if (onSave({
+          ...form,
+          updatedAt: Project.now()
+        })) setSaved(true);
+      }}><div className="ui-grid two">{[['fullName', 'Full name'], ['email', 'Email'], ['phone', 'Phone (optional)'], ['location', 'City (optional)']].map(([k, l]) => <Field label={l} key={k}><input required={k === 'fullName' || k === 'email'} type={k === 'email' ? 'email' : 'text'} maxLength="120" value={form[k] || ''} onChange={e => update(k, e.target.value)} /></Field>)}</div>{[['links', 'Portfolio / GitHub / LinkedIn'], ['summary', 'Short profile'], ['education', 'Education'], ['skills', 'Skills'], ['projects', 'Projects — title, tools, contribution, result'], ['experience', 'Experience / activities'], ['achievements', 'Achievements / certifications']].map(([k, l]) => <Field label={l} key={k}><textarea rows={k === 'projects' ? 5 : 2} maxLength={k === 'projects' ? 2400 : 1200} value={form[k] || ''} onChange={e => update(k, e.target.value)} /></Field>)}<Button>Save resume to profile</Button><p role="status" className="ui-muted">{saved ? 'Resume saved. New applications will include this version.' : 'Save before applying. Existing applications keep their submitted copy.'}</p></form><div className="resume-preview"><ResumePaper resume={form} /></div></div>{preview && <Modal title="Resume preview" onClose={() => setPreview(false)}><p className="ui-muted">Use your browser’s “Save as PDF” destination. Turn off print headers and footers for a clean resume.</p><ResumePaper resume={form} printable /><Button onClick={() => window.print()}>Print / save as PDF</Button></Modal>}</>;
+}
+function CreateDemoProfile({
+  onCreate,
+  onClose
+}) {
+  const [name, setName] = useState(''),
+    [form, setForm] = useState({
+      degree: 'B.Tech',
+      branch: 'Computer Science',
+      studyYear: '3',
+      graduationYear: '2027',
+      interest: 'Software & web',
+      preferredMode: 'Any',
+      cgpa: '8.2',
+      gradeScale: '10',
+      institution: 'Lovely Professional University',
+      backlogs: '0',
+      skillsText: 'HTML, CSS, JavaScript, React, Git'
+    });
+  return <Modal title="Create a demo student" onClose={onClose}><p className="ui-muted">Creates a separate practice account with a completed editable sample resume. No password is needed; find it under Switch demo account.</p><form onSubmit={e => {
+      e.preventDefault();
+      onCreate({
+        ...form,
+        fullName: name.trim() || 'Demo Student'
+      });
+    }}><Field label="Demo name"><input value={name} maxLength="80" placeholder="e.g. Aarav · CSE demo" onChange={e => setName(e.target.value)} /></Field><EducationFields form={form} setForm={setForm} /><Button>Create demo profile</Button></form></Modal>;
+}
+function RequirementChecklist({
+  job,
+  user,
+  external = false,
+  onClose,
+  onContinue
+}) {
+  const [checks, setChecks] = useState({});
+  const rows = external ? job.requirements : [job.eligibility, 'I have read the skills required: ' + job.skillsRequired.join(', '), 'I can meet the ' + job.mode.toLowerCase() + ' arrangement and ' + job.duration + ' duration.', 'My profile and application details are accurate.'];
+  const match = !external && Project.match(user, job),
+    ready = rows.every((_, i) => checks[i]);
+  return <Modal title="Before you apply" onClose={onClose}>{external && <EmployerLogo name={job.company} />}<h3>{job.title}</h3><p>{external ? job.company : job.companyName}</p>{user?.role === 'student' && <ReadinessReport report={CVGuide.analyse(user, job)} compact />}<div className="ui-notice">{external ? 'Confirm each published requirement yourself. This checklist is preparation guidance, not an employer eligibility decision.' : 'Review each requirement. Skill gaps help you prepare; they do not automatically reject a practice application.'}</div>{!external && <><p><strong>Skills in your profile:</strong> {match.covered.join(', ') || 'No listed skill matches yet.'}</p><p><strong>Skills to build:</strong> {match.missing.join(', ') || 'Your profile covers the listed skills.'}</p><p><strong>Resume:</strong> {user.resume?.updatedAt ? 'Saved resume will be attached.' : 'No saved resume yet. You can still practise, or build one from the sidebar.'}</p></>}<div className="requirements-list">{rows.map((r, i) => <label key={i}><input type="checkbox" checked={!!checks[i]} onChange={e => setChecks({
+          ...checks,
+          [i]: e.target.checked
+        })} /><span>{r}</span></label>)}</div>{external ? <><p className="ui-muted">If a requirement does not fit, leave it unchecked and prepare for a suitable role. Follow the official application route; CIMS does not submit this form to the employer.</p><a className="ui-button" href={job.source} target="_blank" rel="noopener noreferrer">{ready ? 'Open official application information ↗' : 'Read full official criteria ↗'}</a></> : <Button disabled={!ready} onClick={() => onContinue(rows)}>Continue to application →</Button>}</Modal>;
+}
+function ConnectedFacultyQueue({
+  data,
+  user,
+  onReview,
+  onRefer,
+  onEvaluate,
+  onVerifyDoc,
+  onTimeline
+}) {
+  const ready = data.applications.filter(a => a.currentStage === 3 && a.facultyStatus === 'approved'),
+    forwarded = data.applications.filter(a => a.currentStage >= 4 && a.referredBy === user.fullName);
+  return <><section className="ui-card"><h2>Approved applications ready to refer</h2><p>Review the student’s submitted resume and checklist, then record a company referral. The student’s tracker updates immediately.</p>{ready.length ? ready.map(a => <div className="faculty-referral" key={a.id}><div><strong>{a.studentName} · {a.roleTitle}</strong><p>{a.companyName} · Faculty approved</p></div><div className="ui-actions"><Button secondary onClick={() => onTimeline(a)}>View application</Button><Button onClick={() => onRefer(a)}>Refer to company (demo)</Button></div></div>) : <p className="ui-muted">No applications waiting for referral.</p>}<small>{forwarded.length} referrals recorded by you · Demo records, no external messages sent</small></section><FacultyPortalPage data={data} currentUser={user} onReviewApplication={onReview} onVerifyDoc={onVerifyDoc} onEvaluateStudent={onEvaluate} /></>;
+}
+function ConnectedReview({
+  application,
+  onClose,
+  onApprove,
+  onReject,
+  onApproveRefer
+}) {
+  const [comment, setComment] = useState(''),
+    [resume, setResume] = useState(false);
+  return <Modal title={'Review · ' + application.studentName} onClose={onClose}><h3>{application.roleTitle}</h3><p>{application.companyName} · {application.studentMajor}</p><p className="ui-notice">{application.coverNote}</p><p><strong>Academic score:</strong> {CVGuide.gradeLabel(application.academicSnapshot || {
+        gpa: application.studentGpa
+      })}</p>{application.readinessReport && <details><summary>Submitted CV readiness report (preparation only)</summary><ReadinessReport report={application.readinessReport} /></details>}<h3>Student requirement checklist</h3>{application.requirementChecks?.length ? <ul className="ui-list">{application.requirementChecks.map(x => <li key={x}>✓ {x}</li>)}</ul> : <p>Legacy sample application: no checklist snapshot recorded.</p>}{application.resumeSnapshot ? <><Button secondary onClick={() => setResume(!resume)}>{resume ? 'Hide resume' : 'View submitted resume'}</Button>{resume && <ResumePaper resume={application.resumeSnapshot} />}</> : <p className="ui-muted">No built resume attached. Review any uploaded files in Documents.</p>}<Field label="Faculty remarks"><textarea rows="3" value={comment} onChange={e => setComment(e.target.value)} /></Field><div className="ui-actions"><Button onClick={() => onApprove(comment)}>Approve application</Button><Button onClick={() => onApproveRefer(comment)}>Approve & refer (demo)</Button><Button secondary disabled={!comment.trim()} onClick={() => onReject(comment)}>Reject with feedback</Button></div><p className="ui-muted">Approval and referral are recorded as separate stages. Referrals in this local demo are not emailed to companies.</p></Modal>;
+}
+function InternshipsPage(props) {
+  const [tab, setTab] = useState('real');
+  return <><div className="ui-tabs catalogue-tabs"><button aria-pressed={tab === 'practice'} onClick={() => setTab('practice')}>Campus demo internships ({props.data.internships.length})</button><button aria-pressed={tab === 'real'} onClick={() => setTab('real')}>Real employers & requirements</button></div>{tab === 'practice' ? <PracticeInternshipsPage {...props} /> : <RealOpportunities user={props.currentUser} onPractice={props.onReference} />}</>;
+}
+function LPURecruiterNote() {
+  return <div className="ui-notice"><strong>LPU recruiter references · Amazon, TCS & Infosys</strong><p>LPU lists these companies among its recruiters and describes Amazon and TCS joint-campus drives. This is historical placement information, not a confirmed upcoming visit or a guarantee that these particular roles are campus openings.</p><a className="ui-link" href="https://www.lpu.in/placements.php/" target="_blank" rel="noopener noreferrer">Check LPU’s official placement information ↗</a></div>;
+}
+function AcademicFields({
+  form,
+  setForm,
+  required = false
+}) {
+  const f = (k, v) => setForm({
+    ...form,
+    [k]: v
+  });
+  return <><h3 className="academic-heading">Academic details</h3><div className="ui-grid two"><Field label="University / institute"><input maxLength="120" value={form.institution || ''} placeholder="Lovely Professional University" onChange={e => f('institution', e.target.value)} /></Field><Field label="Score scale"><select value={form.gradeScale || '10'} onChange={e => setForm({
+          ...form,
+          gradeScale: e.target.value,
+          cgpa: ''
+        })}><option value="10">CGPA out of 10</option><option value="4">GPA out of 4</option><option value="100">Percentage out of 100</option></select></Field><Field label="Current CGPA / percentage"><input required={required} type="number" step="0.01" min="0" max={form.gradeScale || 10} value={form.cgpa ?? ''} onChange={e => f('cgpa', e.target.value)} placeholder="Enter your actual score" /></Field><Field label="Active backlogs"><select value={form.backlogs ?? ''} onChange={e => f('backlogs', e.target.value)}><option value="">Not provided</option>{['0', '1', '2', '3', '4', '5+'].map(x => <option key={x}>{x}</option>)}</select></Field><Field label="Class 10 percentage (optional)"><input type="number" min="0" max="100" step="0.01" value={form.tenthPercent ?? ''} onChange={e => f('tenthPercent', e.target.value)} /></Field><Field label="Class 12 percentage (optional)"><input type="number" min="0" max="100" step="0.01" value={form.twelfthPercent ?? ''} onChange={e => f('twelfthPercent', e.target.value)} /></Field></div><p className="ui-muted">Scores are self-reported. CGPA is not automatically converted into a percentage; follow your university’s equivalence rules.</p></>;
+}
+function ProfilePresets({
+  form,
+  setForm
+}) {
+  const preset = CVGuide.presets[form.preferredRole];
+  const selected = (form.skillsText || '').split(',').map(x => x.trim()).filter(Boolean);
+  return <section className="profile-presets"><Field label="Target role preset"><select value={form.preferredRole || ''} onChange={e => {
+        const p = CVGuide.presets[e.target.value];
+        setForm({
+          ...form,
+          preferredRole: e.target.value,
+          ...(p ? {
+            interest: p.interest
+          } : {})
+        });
+      }}><option value="">Choose a direction</option>{Object.keys(CVGuide.presets).map(x => <option key={x}>{x}</option>)}</select></Field>{preset && <><p className="ui-muted">Select only skills you have. These choices are preparation suggestions, not employer requirements.</p><div className="ui-chat-prompts">{preset.skills.map(s => <button type="button" key={s} aria-pressed={selected.includes(s)} onClick={() => setForm({
+          ...form,
+          skillsText: (selected.includes(s) ? selected.filter(x => x !== s) : [...selected, s]).join(', ')
+        })}>{selected.includes(s) ? '✓ ' : '+ '}{s}</button>)}</div></>}</section>;
+}
+function ReadinessReport({
+  report,
+  compact = false
+}) {
+  return <section className={'readiness-report ' + (compact ? 'compact' : '')}><div className="readiness-overview"><div className="readiness-ring" role="img" aria-label={'CV readiness ' + report.score + ' out of 100'} style={{
+        '--score': report.score + '%'
+      }}><div><strong>{report.score}</strong><span>/ 100</span></div></div><div><span className="ui-eyebrow">AUTOMATED CV READINESS</span><h2>{report.role}</h2><p>{report.company}</p><p className="ui-muted">Preparation score, not selection probability. Local rules analyse your profile and built resume; uploaded PDFs are not read.</p></div></div><div className="readiness-parts">{report.parts.map(p => <div key={p.label}><span>{p.label}</span><strong>{p.points}/{p.max}</strong><progress value={p.points} max={p.max} /></div>)}</div>{!compact && <><div className="ui-grid two"><div><h3>Skills to demonstrate</h3>{report.preparationSkills && <p className="ui-muted">General preparation suggestions; the employer does not publish this exact skill checklist.</p>}<div className="ui-skills">{report.matches.map(m => <span key={m.label}>{m.matched ? '✓' : '○'} {m.label}</span>)}</div><p className="ui-muted">Matches reflect skills you listed, not verified proficiency.</p></div><div><h3>Your next improvements</h3><ul className="ui-list">{report.actions.map(x => <li key={x}>{x}</li>)}</ul></div></div><details><summary>Academic requirement review</summary>{report.academic.map((x, i) => <div className="academic-row" key={i}><strong>{x.label}</strong><span>{x.value}</span><small>{x.status}</small></div>)}</details><details><summary>How the score works</summary><p>45 points for the fraction of listed role skills matched; 35 points for seven completed resume sections (5 each); 20 points for five completed education fields (4 each). A higher CGPA does not add extra score. This simple checker does not evaluate writing quality, verify achievements, or estimate hiring chances.</p></details></>}</section>;
+}
+function CVTracker({
+  user,
+  data
+}) {
+  const roles = [...REAL_ROLES, ...data.internships],
+    [role, setRole] = useState(roles[0]?.id || '');
+  const job = roles.find(r => r.id === role) || roles[0],
+    report = CVGuide.analyse(user, job);
+  const submitted = data.applications.filter(a => a.studentId === user.id && a.readinessReport);
+  return <><Heading title="CV readiness tracker">Check your preparation for a role and review the report saved with each application.</Heading><Field label="Assess my CV for"><select value={role} onChange={e => setRole(e.target.value)}>{roles.map(r => <option key={r.id} value={r.id}>{r.company || r.companyName} · {r.title}</option>)}</select></Field><section className="ui-card"><ReadinessReport report={report} /></section><Heading title="Submitted application reports">Saved reports keep the resume and academic details used when you applied.</Heading>{submitted.length ? submitted.map(a => <details className="ui-card" key={a.id}><summary>{a.roleTitle} · {a.readinessReport.score}/100 · {fmtDate(a.appliedAt)}</summary><ReadinessReport report={a.readinessReport} /></details>) : <Empty>Your first submitted application will save its report here.</Empty>}</>;
+}
+function ReadyApplyModal({
+  internship,
+  currentUser,
+  onClose,
+  onSubmit
+}) {
+  const [note, setNote] = useState(''),
+    [confirmed, setConfirmed] = useState(false),
+    [academic, setAcademic] = useState({
+      ...currentUser
+    });
+  return <Modal title={'Apply · ' + internship.title} onClose={onClose}><p>{internship.companyName} · Practice application</p><AcademicFields form={academic} setForm={setAcademic} required /><ReadinessReport report={CVGuide.analyse(academic, internship)} compact /><form onSubmit={e => {
+      e.preventDefault();
+      if (CVGuide.validGrade(academic) && confirmed && note.trim()) onSubmit({
+        coverNote: note,
+        academic
+      });
+    }}><Field label="Statement of interest"><textarea required rows="4" maxLength="3000" value={note} onChange={e => setNote(e.target.value)} placeholder="Describe your relevant project, contribution, and what you want to learn." /></Field><label className="readiness-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I checked my profile, resume, and requirements. I understand this is a practice submission.</label><div className="ui-actions"><Button disabled={!confirmed || !note.trim() || !CVGuide.validGrade(academic)}>Submit application & view report</Button><Button type="button" secondary onClick={onClose}>Cancel</Button></div></form></Modal>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
